@@ -2,11 +2,11 @@
 
 > "The important thing is not to stop questioning." — Albert Einstein
 
-As 97% of organizations rapidly adopt or pilot AI programming assistants, the fundamental bottleneck of software engineering has quietly shifted. Historically, our greatest struggle was *"how to write code faster."* Today, the line separating success from catastrophic failure is *"how to ensure the generated code is actually safe."*
+As AI programming assistants enter more and more teams' daily workflows, the fundamental bottleneck of software engineering has quietly shifted. Historically, our greatest struggle was *"how to write code faster."* Today, the line separating success from catastrophic failure is *"how to ensure the generated code is actually safe."*
 
 In this new era of human-machine pair programming, the sheer velocity at which LLMs generate code frequently triggers a terrifying psychological side-effect in engineers: **Cognitive Laziness.** 
 
-Many developers submissively accept the massive blocks of code spit out by large models. Seduced by the "false sense of security" provided by pristine formatting, flawless syntax, and polite comments, they merge the code directly into the main branch without a second glance. This is not merely a degradation of engineering discipline; it is the genesis of software disaster. Recent industry studies reveal that logic and correctness defects in AI-generated code are actually 1.7 times higher than in code written through traditional methods.
+Many developers submissively accept the massive blocks of code spit out by large models. Seduced by the "false sense of security" provided by pristine formatting, flawless syntax, and polite comments, they merge the code directly into the main branch without a second glance. This is not merely a degradation of engineering discipline; it is the genesis of software disaster. Exactly how much higher the defect rate of AI-generated code is than human-written code depends on whose statistics you use, so this book quotes no multiplier. One thing needs no statistics: the faster code is generated, the more unreviewed defects get merged, and the heavier the pressure on review.
 
 Large models will not be held accountable for a production outage. They do not have to wake up at 3:00 AM to debug a Core Dump. And they certainly will not be fired for causing a massive user data breach. Only you—the human programmer sitting in front of the screen—must bear the ultimate causality for the code you merge.
 
@@ -223,14 +223,14 @@ AI is spectacular at generating code, but terrible at verifying it. Verification
 ### Guardrail 2: Security (Aggressive Interception)
 
 The security vulnerabilities introduced by AI are rarely malicious; they occur because the AI confidently mimics outdated, vulnerable code from its training data.
-- **Contextual Guardrails:** Hardcode strict security baselines directly into your repository's `.cursorrules` file: *"The use of `eval()` is strictly prohibited. All SQL queries must be parameterized. All external inputs must be validated via Zod."* Nip dangerous architectural tendencies in the bud before they are generated.
+- **Contextual Guardrails:** Pin strict security baselines into your repository's `AGENTS.md` (the cross-tool rules entry point): *"The use of `eval()` is strictly prohibited. All SQL queries must be parameterized. All external inputs must be validated via Zod."* Nip dangerous tendencies in the bud. Tool-specific rule formats vary by vendor — check their docs; legacy single-file rules such as the old `.cursorrules` are compatibility shims, not a place for new rules.
 - **Ruthless CI/CD Security Gates:** AI agents love to hallucinate non-existent dependency packages, inadvertently triggering "Dependency Confusion" supply chain attacks. You must forcefully run SAST (Static Application Security Testing) and SCA (Software Composition Analysis) in your CI/CD pipeline. If a High or Critical alert fires, the machine must physically block the merge. Emitting a passive "warning" is unacceptable.
 - **Runtime Sandbox Isolation:** Whenever possible, do not grant full system permissions to a brand-new, AI-generated microservice on day one. Run it in an isolated container: disable outbound network traffic by default, mount the filesystem as read-only, and inject sensitive credentials strictly via a Vault. Even if the AI secretly hides `rm -rf /` in the logic, your infrastructure will remain intact.
 
 ### Guardrail 3: Controllability (Accountability)
 
 This is the ultimate bottom line that teams rushing to adopt AI fail to implement.
-- **Absolute Traceability:** Mandate that all AI-generated code commits carry a distinct marker (e.g., `Co-authored-by: model-gpt4o`). The original Prompt Hash should be appended to the Commit Message. When a bizarre bug inevitably surfaces in production, you can instantly trace it back to the exact "spell" that caused the disaster.
+- **Absolute Traceability:** Mandate that all AI-generated code commits carry a distinct marker (e.g., `Co-authored-by: <AI tool or model name>`), noting the task or spec file it came from. When a bizarre bug surfaces in production, you can trace it back to the exact task and spec that produced it.
 - **Limit the Blast Radius:** Strictly forbid AI agents from refactoring 2,000 lines of architecture in a single Pull Request. Enforce a hard cap (e.g., 300 lines per PR), and wrap new AI logic in Feature Flags. If an anomaly triggers in production, you can execute a one-click, sub-second downgrade.
 - **Enforce Human Ownership:** Every file in the repository must be assigned a clear human Owner. High-risk modules (Authentication, Payments, Cryptography) must be designated as "AI No-Write Zones" (the AI can draft ideas, but cannot execute direct commits). Whoever physically clicks the 'Merge' button is the sole, primary responsible party for any incident.
 
@@ -253,7 +253,7 @@ graph TD
 
 ## The Unshirkable Burden of Causality
 
-As 97% of engineering teams adopt AI pair programming, the core competency of a software engineer has permanently shifted. It is no longer about *"how fast can you write syntax,"* but rather *"how accurately can you define what is right, and identify what is wrong."*
+As AI pair programming becomes routine, the core competency of a software engineer has permanently shifted. It is no longer about *"how fast can you write syntax,"* but rather *"how accurately can you define what is right, and identify what is wrong."*
 
 You can outsource the physical labor of typing to a machine, but you can absolutely never surrender the soul and the foundational security of your system to it. The precise millisecond you press the *Enter* key and merge the code, the causality is sealed, and the responsibility is yours alone. 
 

@@ -20,9 +20,9 @@ As we enter the era of fully autonomous Agents, why is elite engineering abandon
 
 ### 1. The Decentralization of Intelligence: The Models Have Evolved
 
-In early 2024, if you utilized GPT-4 as an autonomous Agent, its tool-calling accuracy hovered around a fragile 60%. If you didn't hardcode a strict execution path for the Agent, it would violently hallucinate and derail. Consequently, early Agent frameworks were essentially "drawing flowcharts with code"—the human dictated the rigid planning, and the model merely executed mechanical sub-tasks.
+In early 2024, models used as autonomous agents had limited tool-calling reliability (GPT-4's context window then was 128K; accuracy figures vary by measurement, so this book quotes no single number). If you did not hardcode a strict execution path, the agent would easily get lost. Consequently, early Agent frameworks were essentially "drawing flowcharts with code"—the human dictated the rigid planning, and the model merely executed mechanical sub-tasks.
 
-By 2025 (with the advent of models like Claude 3.7), the calculus inverted. Consider the task of fixing a complex bug:
+From 2025 onward, as tool-calling reliability improved sharply, the calculus inverted. Note this does not mean agents stopped making mistakes — the failure mode shifted from "getting lost" to "confidently taking the wrong road," which is why the verification and circuit-breakers later in this chapter remain non-negotiable. Consider the task of fixing a complex bug:
 
 * **Method A (LangGraph Hardcoding):** The pipeline "Write Code → Run Tests → Fallback on Failure" is rigidly hardcoded. If the test fails, the framework forces the model back to step 1. The model doesn't organically understand *why* it failed; it just mechanically retries.
 * **Method B (The `while` Loop + Dense Prompt):** You define the absolute end-state goal and throw the model into an infinite loop. The model organically parses the `stderr` logs inside the loop, deduces the root cause of the failure, and autonomously decides whether to rewrite the function, update a dependency, or modify the test suite.
@@ -31,7 +31,7 @@ The empirical result? Method B executes significantly faster and yields higher-q
 
 ### 2. The Ralph Loop: The Violent Aesthetics of a Single Bash Command
 
-In 2025, elite developer Geoffrey Huntley generated an entire, production-ready programming language repository using a single, primitive line of Bash script (racking up $297 in API fees in the process):
+In 2025, developer Geoffrey Huntley generated an entire programming-language project using a single primitive line of Bash (by his own account, about $297 in API fees — a self-reported anecdote, not a reproducible cost benchmark):
 
 ```bash
 while :; do cat PROMPT.md | claude -p; done
@@ -122,7 +122,7 @@ Configure a Linux Crontab to autonomously trigger the pipeline at 6:03 AM every 
 3 6 * * * cd /home/user/knowledge-base && ./scripts/compile-loop.sh >> log/cron-run.log 2>&1
 ```
 
-In a real-world production test, this exact Loop automatically filtered 200+ raw articles and synthesized 50+ core wiki concepts over 2 months. The human architect spent a total of exactly 3 minutes per day simply reading the generated Briefing report over coffee.
+For a sense of scale (a self-reported example run, not a promise): over two months this loop filtered a few hundred raw articles and distilled dozens of core wiki concepts, while the human spent a few minutes a day reading the generated briefing.
 
 ## The Iron Laws of Loop Safety
 
@@ -142,8 +142,17 @@ However, the self-healing loop must be governed by **Exit Code 0**. The Agent is
 ### 3. The Three Axioms of Loop Design
 
 1. **Scale Iteratively:** Always start by deploying a primitive Cron + Skill + Markdown Loop. Only introduce external database API sources and multi-agent adversarial networks once the primitive baseline is absolutely stable.
-2. **Maker ≠ Checker:** An Agent cannot review its own code. An LLM tasked with self-review will lazily conclude "No modifications necessary" (resulting in a dismal 5% test update rate). Deploying an isolated, hostile "Checker Agent" instantly spikes the bug-fix conversion rate to 30%+.
+2. **Maker ≠ Checker:** An agent reviewing its own work tends to defend it and conclude "no modifications necessary" — not from laziness, but because it shares the context and assumptions that produced the work, so it cannot see its own blind spots. An isolated Checker that sees only the finished product and the acceptance criteria catches and gets fixed noticeably more problems. Circulating figures like "self-review fixes X%, independent review Y%" rest on inconsistent bases and are not quoted here; the direction itself is well supported by engineering experience.
 3. **Silence is Lethal:** If the Loop throws an unrecoverable `stderr` crash 3 consecutive times, it must trigger a hard circuit-breaker (e.g., a Slack Webhook alert) and halt immediately. The loop must never fail silently in the background.
+
+### 4. Budgets, Stop Conditions, and "Who Knows When It Fails?"
+
+Once a loop runs unattended, the first things to define are not what it can do, but three boundaries:
+
+- **Budget cap.** Give every loop a hard cap on tokens, cost, or runtime; exceeding it stops the loop and raises an alert. A loop without a cap fails in the shape of a bill. Estimate as per-round cost times rounds, with headroom for retries; when unsure, start small and raise the cap once it runs stably.
+- **Stop conditions.** Beyond "task complete," you need "no-progress stop": several rounds with no new commits, unchanged test results, or repeated edits to the same spot should halt the loop and wait for a human. A loop with only a completion condition burns its whole budget in a dead end.
+- **Verifier independence decays.** If the Checker reads the Maker's intermediate process, shares the same memory files, or applies the same flawed acceptance criteria, its independence is theater. Keep it real with plain mechanics: the Checker sees only the finished product, the acceptance criteria, and test results — not the Maker's reasoning; criteria are written by humans and executed by tests, not reinterpreted by the Maker. The subtler failure is both sides gaming the test: the Maker edits tests to pass, the Checker only watches the pass rate. That is why changes to test files need separate review (see the T checkpoint above).
+- **Who knows when a scheduled/cloud loop fails?** The most commonly missed boundary. If a loop fails, hangs, or gets rate-limited at 3 a.m. and nothing alerts you, you discover days later that it stopped long ago and the intervening output is simply missing. Minimum viable setup: every run appends a timestamped log line (success / failure / skipped, with reason); consecutive failures trigger an alert that reaches your phone or chat; and a heartbeat check treats "no successful record within the expected period" as a fault in itself. Silence is not health; silence is an unknown failure.
 
 ## The Death of Static Frameworks?
 
@@ -154,7 +163,7 @@ However, *Agent Skills* (the Markdown rulebooks defining boundaries like *"Never
 **Four Final Directives for the AI Engineer:**
 
 1. **Abandon Flowchart Dogma:** Unless your enterprise requires strict SOC2 compliance or mandatory human-approval gates at every single step, a simple `while` loop paired with a massive, hyper-detailed Prompt will outperform complex graph orchestration.
-2. **Prompts > Python Scripts:** A 5,000-word, highly engineered Markdown document explicitly defining constraints and error-handling heuristics is infinitely more robust—and drastically cheaper to maintain—than 5,000 lines of brittle Python orchestration code.
+2. **Prompts > Python Scripts:** A carefully engineered Markdown document defining constraints and error-handling heuristics is far more robust — and cheaper to maintain — than a large body of brittle orchestration code.
 3. **The Git Safety Net:** Before triggering an autonomous Loop, forge a pristine Git commit. If the AI derails and trashes your repository, execute `git reset --hard HEAD` to instantly sever the collapsing timeline. Never allow an AI to patch its own compounded errors across multiple corrupted commits; it will permanently poison the context.
 4. **Leverage Apex Models:** Attempting to architect advanced autonomous Loops using obsolete or quantized models is the equivalent of writing modern cloud architecture with a 1990s MS-DOS mindset. Utilize the absolute frontier models.
 
