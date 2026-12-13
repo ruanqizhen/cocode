@@ -46,6 +46,10 @@ Before you even touch the AI chat window, you must collect empirical facts and e
 
 **The Core Rule of Debugging:** If you cannot stably reproduce a bug, you must spend your time finding the reproduction steps first. An AI cannot magically debug a state failure that you cannot even empirically demonstrate.
 
+The strongest form of reproduction is not a prose description but an **executable reproduction script**: one command that triggers the bug on the spot, with an exit code or output that clearly separates "still broken" from "fixed." With that, debugging stops being a chat and becomes engineering — the agent changes something, runs the script, red or green, no need to trust its claim of "fixed." Afterwards the script graduates into a regression test and the bug can never quietly return. Asking the AI to help write the reproduction script is one of the things it does best; spend those few minutes before touching the fix.
+
+One step further is **observability**: instead of digging through logs after the fact, have the system leave a checkable trail as it runs. Structured logs (timestamp, request ID, key parameters — not free-text mush), a trace ID that follows a request across services, and counters/timings for the metrics that matter. With those three, a causal bug turns from blind guessing into bookkeeping: which request, through which services, where exactly it went wrong — all on record. This matters even more now that the agent is part of the system: its tool calls, parameters, and results belong in the logs too, or when something goes wrong you cannot even say what it did. Observability is not an operations luxury; it is evidence you leave for your future self and your AI.
+
 ### Step 2: Triggering Deduction via Standard Templates
 
 Once your evidence is collected, inject it into the following structured analysis template. Command the AI to assist in *logical deduction*, explicitly forbidding it from writing code patches right away:

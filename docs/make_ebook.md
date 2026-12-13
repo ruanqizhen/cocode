@@ -34,7 +34,9 @@ Docsify 让排版彻底解耦，加个搜索框、状态条只需在配置文件
 | 技术门槛 | 基础且繁琐 | 极低（无需配置编译） | 中等（多了一步 build 构建） |
 | AI 结对降低门槛 | 能够帮助自动生成 HTML | 能够加速配置 | 降维打击（AI 替你抹平 React 与配置鸿沟） |
 
-过去，使用 Docusaurus 需要 React、TypeScript 以及 Webpack 的底层知识，使用者几乎全是程序员；而现在，有了 AI 编程工具，即使没有任何编程背景的文史艺术创作者，也能够完美驾驭这艘高配置的数字母舰。
+过去，使用 Docusaurus 需要 React、TypeScript 以及打包工具的底层知识，使用者几乎全是程序员；而现在，有了 AI 编程工具，即使没有任何编程背景的文史艺术创作者，也能够驾驭这艘高配置的数字母舰。本书用的就是 Docusaurus 3.x（版本核实于 2026-12），初始化时让 AI 用当前稳定版即可，不必追新——电子书是长寿资产，依赖越稳越好，升级留到有明确收益时再做。
+
+还有一笔账要提前算：双语。Docusaurus 的 i18n 能把英文版放在 `i18n/en/` 下与中文版同仓维护，机制不难，难的是持续成本——每改一章中文，就欠一章英文翻译，欠账会无声累积。笔者自己的这本书就是例子：英文版一度缺了两章没译，更新时每处改动都要做两遍。所以开工前先定策略：要么中英同步更新、把翻译当作改稿的一部分，要么明确英文版滞后并在站上标注，不要假装它会自己跟上。
 
 
 ## 阶段一：高屋建瓴的战术规划（S & P 阶段）
@@ -119,7 +121,7 @@ Docsify 让排版彻底解耦，加个搜索框、状态条只需在配置文件
 
 ### 1. 利用编程代理初始化工程
 
-在你的 AI 原生 IDE（如 Cursor）或终端工具（如 Claude Code）中，直接下达极其具体、可验证的指令，让 AI 替你料理好 Docusaurus 复杂的底层初始化代码：
+在你的 AI 编程工具（如 Claude Code、Codex，或 Grok Build 这类 AI 原生编辑器）中，直接下达极其具体、可验证的指令，让 AI 替你料理好 Docusaurus 复杂的底层初始化代码：
 
 ```text
 请使用 pnpm 包管理器创建一套标准的 Docusaurus v3 文档站工程。
@@ -152,9 +154,11 @@ Vanish/
 
 当你想让 AI 协作编写第 9 章时，绝对不要盲目高呼“帮我写下一章”，而是利落地利用工具的上下文抓取机制，完成富上下文（Rich Context）的精准闭环投喂：
 
-* 在 Cursor 中：在 Chat 窗口中输入：`“请帮我执行第 9 章的编写。当前核心上下文参考：@world.md 、@characters.md 、@mysteries.md 以及前一章最新的静态文件 @chapter08.md 。务必严格遵守设定，更新并回收 mysteries.md 中的第 3 号伏笔。”`
-* 在 Claude Code 中：利用其自主的 Tool Calling 探索特性，直接在终端敲击：`claude "编写第 9 章正文。你自己去 knowledge/ 目录下搜寻核心法则和伏笔记录，写完后自动更新 mysteries.md 字典状态。"`
-* 在 Google Antigravity 中：将整个 `knowledge/` 文件夹拖入侧边栏的 “Context Pin” 区域，确立全局常驻缓存，随后在内联对话框中直接对 AI 下达滚动执行指令。
+* 在编辑器型工具中：用 @ 引用把知识库文件逐个点名投喂，例如：`“请帮我执行第 9 章的编写。当前核心上下文参考：@world.md 、@characters.md 、@mysteries.md 以及前一章最新的静态文件 @chapter08.md 。务必严格遵守设定，更新并回收 mysteries.md 中的第 3 号伏笔。”`（@ 引用的具体写法各工具略有不同，以所用工具文档为准。）
+* 在 Claude Code / Codex 这类终端 Agent 中：利用其自主的工具探索特性，直接下达任务：`编写第 9 章正文。你自己去 knowledge/ 目录下搜寻核心法则和伏笔记录，写完后自动更新 mysteries.md 字典状态。`
+* 在 Google Antigravity 这类平台型工具中：把 `knowledge/` 目录纳入项目上下文（具体操作以当前版本界面为准），再下达滚动执行指令。
+
+工具界面几个月就变一次样（核实于 2026-12：原 Cursor 已改名 Grok Build，Antigravity 已是 2.0 平台形态），所以别把某次点击路径背下来。要记住的是机制：知识库是文件，投喂方式无非“点名引用”或“让 Agent 自己去读”两种，换个工具照样成立。
 
 
 我已经将示例中，AI 生成的知识库等上传到 Github，供读者参考： https://github.com/ruanqizhen/vanish
@@ -202,7 +206,7 @@ git push -u origin main
 
 #### 第二步：在 Cloudflare Pages 中进行托管绑定
 
-登录 Cloudflare 控制台，进入 Workers & Pages -> Create Application -> Pages -> Connect to Git，在列表中精准勾选你刚刚创建的 `vanish-book` 仓库。（新版界面文案以 Create / Connect to Git 为准，旧版“创建应用程序”已更新）。
+登录 Cloudflare 控制台，进入 Workers & Pages，创建应用并选择连接 Git 仓库，在列表中勾选你刚刚创建的 `vanish-book` 仓库。（控制台文案经常改版，核实于 2026-12 时的路径大致如此；找不到入口时认准 Workers & Pages 里“连接 Git 仓库”这一项，构建命令与输出目录的契约不变。）
 
 #### 第三步：对齐构建环境规格
 

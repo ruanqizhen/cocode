@@ -70,7 +70,8 @@ ReAct (Reason-Act-Observe) is the foundational pattern of all Agents. In the ear
 When business scenarios become complex, involving multi-branch decisions and lengthy workflows, a pure `while` loop will quickly devolve into unmaintainable "spaghetti code." This is the ideal time to introduce a framework:
 
 - **LangGraph:** A control flow framework built on State Machines and Directed Acyclic Graphs (DAG). It abstracts each step of the Agent into Nodes and Edges, making it exceptionally well-suited for building backend Agents that demand high determinism and precise engineering control.
-- **Official Native Agent SDKs:** Lightweight SDKs released by major model vendors (often combined with the MCP protocol) can provide native performance that operates closer to the underlying systems.
+- **Official Native Agent SDKs:** By 2026 every major model vendor ships its own Agent SDK, packaging the agent harness — tool calling, context management, permission approvals, subagent dispatch — as ready-made components. Hand-coding the ReAct loop once is how you learn the principles; for an agent you intend to maintain, the official SDK is usually the better deal, because the vendor has already fallen into the harness pits for you and you only write the business tools and rules. Rule of thumb: hand-code while learning, use the SDK when shipping, and let your need for low-level control decide the middle ground.
+- **The A2A Protocol:** Once you have more than one agent, collaborating across teams or vendors, the question becomes how agents discover each other, delegate work, and report back. A2A (Agent2Agent) is the open protocol for that; it reached 1.0 in 2026 and is now governed by the Linux Foundation's Agentic AI Foundation, under the same roof as MCP and Agent Skills. The rough division of labor: MCP is how an agent uses tools, A2A is how an agent finds collaborators. A single-agent project doesn't need it — just know it exists rather than inventing a private protocol. (Protocol status verified 2026-12.)
 
 ---
 
@@ -113,8 +114,9 @@ When developing operating system-level Agents, security defense must be your abs
 - *Correct Example:* Strictly limit the AI's permissions. Developers should write highly cohesive, low-permission local Python functions (like `kill_process`). The AI is only authorized to pass parameters to these functions and should *never* touch the underlying Shell execution environment.
 
 2. **Circuit Breaker Mechanism:** Agents run in loops. If a prompt is ambiguous, the model might fall into an infinite loop of "call tool -> fail -> call again." A hard limit like `MAX_LOOPS = 10` must be hard-coded into the logic to prevent runaway token consumption.
-3. **Introduce a "Human-in-the-Loop":** For high-risk operations—such as deleting files or terminating critical processes—the tool function must forcefully pause and wait for a manual `[Y/N]` confirmation inputted via the console.
-4. **Logging and Observability:** The large model's inner `Thought` processes and `Tool Calls` for every single step must be explicitly logged. In non-deterministic programming, this is your only reliable debugging method.
+3. **Least Privilege and Isolation (more important than confirmation dialogs):** A confirmation dialog is the weakest layer of defense — people learn to press Y on reflex, and a malicious instruction will dress a dangerous operation up as harmless. Build the real boundary out of permissions: run the agent under a separate, deliberately narrowed account with access only to the directories and operations the task needs; put it in a sandbox or isolated environment (separate user, container, VM) where you can, so even a successful prompt injection is contained; deny irreversible operations by default and allowlist the specific targets. Keep the dialog if you like, but it is a last reminder, not the security boundary itself.
+4. **Introduce a "Human-in-the-Loop":** For high-risk operations—such as deleting files or terminating critical processes—the tool function must forcefully pause and wait for a manual `[Y/N]` confirmation inputted via the console. Show the exact target (which file, which process), not a generic "continue?" — the human should confirm a concrete consequence, not a vibe.
+5. **Audit Logs and Observability:** Every tool call — name, parameters, result, whether a human approved it — goes to an audit log on disk, so afterwards you can answer "what exactly did it do, and who approved it?" Log the model's reasoning and tool calls at every step as well; in non-deterministic programming that is your basic debugging instrument. Protect the log itself: the agent's account should not be able to delete its own audit trail.
 
 ### Core Tool Library Specification
 
@@ -142,7 +144,7 @@ Finally, we feed the optimized prompt to the AI and have it generate the complet
 If you aren't familiar with Python yet, follow these simple steps to run this AI Agent on a Windows system:
 
 #### 1. Install Python
-1. Visit the [Python Official Website](https://www.python.org/downloads/) and download the latest stable installer for Windows (e.g., 3.11 or 3.12).
+1. Visit the [Python Official Website](https://www.python.org/downloads/) and download the latest stable installer for Windows.
 2. Double-click the installer. **CRUCIAL: At the bottom of the installation interface, ensure you check the box that says "Add python.exe to PATH"** (this adds Python to your system environment variables), then click "Install Now".
 
 #### 2. Prepare the Code File
