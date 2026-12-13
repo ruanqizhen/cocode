@@ -17,7 +17,7 @@ Markdown 凭借极其克制的“语法糖”，实现了以下三大 AI 友好�
 
 - **极致的 Token 消耗比**：仅需一两个字符（如 `#` 或 `-`），就能向模型无缝传递“标题层级”和“列表关系”。
 - **天生的注意力聚焦**：前沿模型在预训练阶段吞噬了全网的 GitHub 仓库和技术博客，它们对 Markdown 语法的骨架有着天然的条件反射，能够精准提取主谓宾与核心约束。
-- **完美的 Diff 审查基准**：无论是 Cursor 的 Composer 模式还是 Aider 的自动文件修改，Markdown 的纯文本属性让 AI 代理能够以最小的行级计算开销，为你呈递出最直观的代码差异预览。
+- **完美的 Diff 审查基准**：无论是编辑器里的 Agent 模式还是 Aider 这类终端工具的自动文件修改，Markdown 的纯文本属性让 AI 代理能够以最小的行级计算开销，为你呈递出最直观的代码差异预览。
 
 ---
 ## 核心语法速查表
@@ -119,9 +119,9 @@ strict_constraints: "No external crypto packages allowed"
 
 现代 AI 编程工具的 Harness 模块在动态剪裁 Prompt 时，会赋予 Blockquote 更高的权重，在模型底层的注意力机制（Attention Matrix）里，这种格式往往能够获得更高的评分加权。
 
-### 策略三：结构化你的机器规则（`.cursorrules` 最佳实践范本）
+### 策略三：结构化你的机器规则（`AGENTS.md` 最佳实践范本）
 
-不要将给 AI 的规则写成人性化的散文。以下为你提供一个严格符合 Markdown 上下文工程学的规则模版，你可以直接复制并修改为你项目根目录下的 `.cursorrules` 或 `AGENTS.md`：
+不要将给 AI 的规则写成人性化的散文。以下为你提供一个严格符合 Markdown 上下文工程学的规则模版，复制到你项目根目录下命名为 `AGENTS.md` 即可——它是现在的跨工具规则入口，主流编程 Agent 都会读（Claude Code 在没有 `CLAUDE.md` 时直接读它）。旧版 `.cursorrules` 已是 Legacy，不要再往里写新规则；存量项目把内容迁到 `AGENTS.md`，一份正本全队共用。
 
 ```markdown
 # 行为准则（AI Agent Behavior Protocol）
