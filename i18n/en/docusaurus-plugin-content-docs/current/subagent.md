@@ -2,6 +2,8 @@
 
 > "Talent wins games, but teamwork and intelligence win championships." — Michael Jordan
 
+> Details in this chapter were verified in 2026-12. Subagent forms (nesting, background execution, teams, orchestration) iterate quickly; check your tool's current docs for exact capabilities and limits.
+
 As a repository scales from a localized script into a distributed enterprise architecture, developers executing AI Pair Programming crash into a lethal physics barrier: **The Context Exhaustion Trap**. 
 
 Consider a scenario where you command the AI to execute a complex, cross-domain refactor spanning 5 microservices and 20 files. Even if you issue a perfectly constrained Prompt, the AI Agent must execute massive exploratory operations to parse the dependency graph. It will execute dozens of `Grep` and `Read` calls across thousands of lines of code.
@@ -55,25 +57,25 @@ Standard LLM interfaces enforce a rigid, synchronous "Request/Response" deadlock
 Multi-Agent topologies allow teams to execute ruthless Model Routing to optimize cost efficiency:
 
 ```text
-Main agent (Opus) ➔ orchestration, high-level decisions, complex plan arrangement (high cost, low frequency)
- ├── Explore subagent (Haiku) ➔ read-only grep search across the repo (floor price, high-frequency use)
- └── Code-reviewer subagent (Sonnet) ➔ medium-difficulty static audits (balanced cost/performance)
+Main agent (flagship tier) ➔ orchestration, high-level decisions, complex plan arrangement (high cost, low frequency)
+ ├── Explore subagent (fast tier) ➔ read-only grep search across the repo (floor price, high-frequency use)
+ └── Code-reviewer subagent (mainstream tier) ➔ medium-difficulty static audits (balanced cost/performance)
 ```
-By mapping the cognitive payload to the appropriate model tier, engineering teams effortlessly slash their AI infrastructural burn-rate by over 70%.
+Routing high-frequency, mechanical work to cheaper tiers usually brings the bill down noticeably — by how much depends on your task mix and the price gaps between tiers, and this book will not invent a percentage; compare on your own bill. Remember the converse, too: subagents are not free. Each one re-reads context and re-reasons from scratch, so delegation itself has overhead. Slice too finely and the unit-price savings get eaten by duplicated context.
 
 ## The Built-In Native Swarm
 
 Modern IDE backends (like Claude Code or Antigravity) ship with a natively embedded Subagent mesh. 
 You are not required to architect complex Python orchestration layers; the IDE's core execution loop autonomously invokes these Subagents when it detects the appropriate telemetry triggers:
 
-| Built-in subagent name | Default model | Permissions | Auto-trigger scenario |
+| Built-in subagent name | Default model tier | Permissions | Auto-trigger scenario |
 |  |  |  |  |
-| Explore | Haiku | Strictly read-only (only Grep, Glob, Read) | Fast whole-repo semantic search, e.g. "find where the old Docusaurus API is still called". |
-| Plan | Inherits the main model | Strictly read-only (syntax-tree AST and architecture/dependency analysis) | When you follow the SPET method and guide the tool into "Plan Mode" to draw the technical blueprint. |
-| General-purpose | Sonnet | Full read/write (may Write files and run Bash terminal tests) | Broad cross-file rewrites with self-healing debugging. |
-| Claude Code Guide | Lightweight specialized model | Zero local permissions (only official docs knowledge) | When you ask the tool itself in the terminal about its own config, e.g. how to connect the MCP protocol. |
+| Explore | Fast tier | Read-only (search and read tools) | Fast whole-repo semantic search, e.g. "find where the old API is still called". |
+| Plan | Inherits the main model | Read-only (structural and architecture/dependency analysis) | When you guide the tool into "Plan Mode" to draw the technical blueprint. |
+| General-purpose | Mainstream tier or inherits the main model | Full read/write (may edit files and run terminal tests) | Broad cross-file rewrites with self-healing debugging. |
+| Tool-guide type | Lightweight tier | Zero local permissions (only official docs knowledge) | When you ask the tool itself in the terminal about its own config, e.g. how to connect the MCP protocol. |
 
-> **Note:** Claude Code's model tiers are Haiku / Sonnet / Opus; Flash is a Gemini-series model name. Other tools (e.g. Cursor / Antigravity) may use Flash-class models; this chapter follows the Claude naming.
+> **Note:** The table lists tiers, not model names — built-in subagents' default models change between tool versions, and hard-coded model names inevitably go stale. When you need determinism, specify the model explicitly in a custom subagent (see the templates below); check the tool's current docs for valid aliases.
 
 When operating a terminal-based AI environment, if you observe the `[Dispatching Subagent...]` output streaming in the console, **do not abort.** This is the system autonomously isolating the context payload to protect your core execution thread.
 
@@ -100,7 +102,7 @@ For persistent, enterprise environments, execute infrastructure-as-code (IaC). P
 name: code-reviewer
 description: Autonomously audits Git Diffs for structural security vulnerabilities, performance red lines, and architectural protocol violations.
 tools: Read, Glob, Grep  # 🔴 LETHAL CONSTRAINT: Strict Read-Only. Bash and Write access are permanently revoked to prevent unauthorized mutations.
-model: sonnet            # Optimal model for logic density vs speed.
+model: sonnet            # Mainstream-tier alias; check the tool's current docs for valid values.
 ---
 
 # You are the cold code reviewer and security architect for this open-source project team.
@@ -149,9 +151,23 @@ The base Orchestrator will often default to a lazy, linear execution path to sav
 * ❌ **Toxic Directive:** *"Analyze the architecture of the monorepo."* (Triggers a slow, sequential crawl).
 * 🟢 **Elite Directive:** *"Dispatch 3 parallel Subagents simultaneously to execute a deep AST retrieval of `apps/frontend/`, `apps/backend/`, and `packages/database/`. Aggregate their telemetry and output a singular topological map under 500 words."*
 
-### 2. The Law of the "Flat Hierarchy"
+### 2. From Flat to Nested, Background, and Teams
 
-Given the constraints of modern LLM context frameworks, **Subagents absolutely cannot be nested recursively.** 
-The Primary Orchestrator can spawn an infinite horizontal array of Subagents, but a Subagent is incapable of spawning a "Grandchild Agent." 
+When this chapter was first drafted, subagents were strictly flat: the main agent dispatched subagents, and subagents could not dispatch their own. By the end of 2026 (verified 2026-12), mainstream tools have pushed that line considerably further:
 
-The topological hierarchy is permanently locked into a flat `Orchestrator ➔ Node` structure. Therefore, when engineering a custom `SKILL.md` or Agent configuration, you must ensure the task boundaries are completely terminal. Do not instruct a Subagent to outsource work; it will physically crash the execution loop.
+* **Nested subagents**: a subagent can dispatch its own subagents, turning the org chart from "manager ➔ front line" into a layered tree. Tools typically cap nesting depth and concurrency to prevent infinite recursion.
+* **Background subagents**: a subagent runs in the background while the main conversation keeps moving, delivering results when done. Ideal for "run the full test suite / audit the whole repo while we discuss something else."
+* **Agent teams**: multiple agents collaborate as long-lived teammates that message each other, instead of one-shot dispatch-and-report. Suited to complex work needing sustained division of labor.
+* **Dynamic workflows**: scripted or declarative orchestration of dozens to hundreds of agents — sharded review, batch migration, multi-way verification with voting. The most firepower, and the easiest way to burn money.
+
+However strong the form, the old rule still holds: **every subagent's task boundary must be self-contained.** It cannot see your main conversation; the task description you give it is its entire world. The vaguer the description, the deeper the nesting, the more the error amplifies.
+
+### 3. How Costs Run Away, and the Brakes
+
+The most common multi-agent accident is not "it did the wrong thing" but "the bill exploded": dozens of agents in parallel, each re-reading the same files; a retry storm in one stage of an orchestration that drags every downstream stage into re-running; a flagship model dispatched to do fast-tier work. Install the brakes in advance:
+
+* **Budget caps**: set a token or money ceiling per task or workflow; on hitting it, stop and report instead of silently burning through.
+* **Concurrency caps**: know how many subagents run at once. Doubling concurrency does not double speed; duplicated context and review burden are costs too.
+* **Cheap tiers for subtasks**: search, classification, formatting, and first-pass screening default to the fast tier; the flagship only orchestrates and adjudicates.
+* **Small before large**: trial an orchestration on a small slice of data, confirm each stage's output and cost, then scale to the whole repo.
+* **Review bandwidth is the real bottleneck**: the faster agents produce, the slower humans review. Output beyond review speed piles up not as results, but as unreviewed debt.

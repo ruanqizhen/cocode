@@ -2,6 +2,8 @@
 
 > "Learn the rules like a pro, so you can break them like an artist." — Pablo Picasso
 
+> Tool details in this chapter were verified in 2026-12. Rule-file paths and loading behavior change often; check each tool's current docs.
+
 When executing pair-programming loops with Large Language Models (LLMs), developers crash into a brutal physical limitation: **LLMs are fundamentally stateless.** The model possesses zero innate memory of your project. It cannot organically "absorb" your engineering conventions over time like a human engineer.
 
 Therefore, the architectural challenge is never *"Will the AI remember my rules?"* The challenge is: **How do we engineer an infrastructure that forcibly injects our rules into the Context Window of every single session?**
@@ -27,6 +29,21 @@ The value of an AI Agent is not measured by *"How smart was this single conversa
 | **Data Topology** | Explicit, rigid constraints and Red Lines | Execution telemetry, historical failures, IDE preferences |
 | **Execution Scope** | Repository / Global User level | Local Sandbox level |
 | **Payload Type** | Tech Stack, Linter rules, Definition of Done (DoD) | Bash commands, Bug post-mortems, Terminal environment quirks |
+
+## The Full Picture First: The Four-Piece Kit
+
+By the end of 2026, a rules setup is no longer "one CLAUDE.md". The mature setup is a four-piece kit:
+
+| Piece | What it is | What it solves |
+| --- | --- | --- |
+| **AGENTS.md** | The project rules file; the cross-tool entrypoint | What every session must know: stack, directory conventions, red lines, definition of done |
+| **Skills** | Reusable workflow packs (see the Skills chapter) | Task-specific manuals, loaded on demand instead of occupying resident context |
+| **Plugins** | A packaging unit that bundles skills, hooks, subagent definitions, and MCP config into one installable, versioned package | Sharing a whole way of working with a team or community |
+| **Hooks** | Deterministic scripts run at lifecycle points (before commit, around tool calls, etc.) | Enforcement that does not rely on the model's goodwill: formatting, lint, blocking dangerous commands |
+
+The single most important judgment in the kit: **a rule written in a prompt is a suggestion; a rule written in a hook, a permission, or a sandbox is a constraint.** However sternly AGENTS.md is worded, the model can "forget" it in a long context; a hook returning a non-zero exit code simply blocks the commit. Every red line that must never break deserves a deterministic guardrail behind it, not just a paragraph in the constitution and a prayer.
+
+The rest of this chapter uses Claude Code's CLAUDE.md as the running example for the rules file itself; its relationship with AGENTS.md gets its own section below.
 
 ## The Cascading Scope Matrix
 
@@ -130,11 +147,16 @@ globs: ["src/api/**/*.ts"]
 ```
 
 ### The `AGENTS.md` Universal Entrypoint
-As the AI ecosystem fragments (Cursor, Claude, Copilot), `AGENTS.md` is emerging as the universal standard API.
+AGENTS.md is now the cross-tool project-rules entrypoint, governed under the Linux Foundation's Agentic AI Foundation. Its relationship with Claude Code (verified 2026-12):
+
+* If the project has **no CLAUDE.md, Claude Code reads AGENTS.md directly** — maintaining a single AGENTS.md is enough.
+* If **both exist, only CLAUDE.md is read by default**. To pull AGENTS.md in as well, import it from CLAUDE.md:
 
 ```md
 @AGENTS.md
 ```
+
+So pick one of two postures: write only AGENTS.md (the least cross-tool friction), or make CLAUDE.md a thin shell whose first line is `@AGENTS.md`, followed by Claude-specific additions. Do not write half the rules in each and slowly grow two contradictory constitutions.
 
 ## A Production-Grade Constitution Template
 
@@ -169,42 +191,29 @@ Verify: `pnpm run typecheck`
 
 Frontier tools (like Claude Code) feature an invisible telemetry engine that records interaction state.
 
-### The Physical Storage Layer
-Claude Code stores per-project session state locally (not in your repo). An example layout:
+### Storage and Review
+Auto-memory lives on your machine, isolated per project, and never enters the Git repository. The exact directory layout, filenames, and viewing commands change between versions, so this book does not hard-code them — check the official docs for your version and the tool's built-in memory viewer.
 
-```text
-~/.claude/projects/<encoded-project-path>/
-├── memory/          # compacted session context (auto-managed)
-└── <session-id>.jsonl   # raw conversation history
+Three operating principles matter more than any path:
 
-./CLAUDE.local.md    # optional local overrides, gitignored
-```
-
-### Architectural Properties
-- **Localized State:** Stored entirely on your physical disk under `~/.claude/`.
-- **Git Ignored:** Local override file `CLAUDE.local.md` and `~/.claude/` are never committed.
-- **Self-Healing:** The Agent may summarize learnings into `CLAUDE.md` or `CLAUDE.local.md` when you run `/memory`, but it does not create `MEMORY.md` / `build-commands.md` / `debugging.md` files — those filenames are fictional.
+- **Audit it periodically.** Auto-memory is the model summarizing itself; it records mistakes and goes stale. Open it now and then and delete wrong or outdated entries.
+- **Promote important lessons into rules.** Conclusions that keep recurring and truly matter should be moved by hand into AGENTS.md / CLAUDE.md, graduating from "experience" to "constitution".
+- **Keep secrets out.** Keys, passwords, and personal data belong in no memory file; if you find them recorded, delete them and check they never reached the repository.
 
 ## Cross-Platform Constitutional Standards
 
 Different AI platforms parse different filenames. If you operate in a multi-IDE team, be aware of the schema:
 
-| Execution Engine | Constitutional Filename |
+| Execution Engine | Rules Entrypoint (verified 2026-12; check each tool's docs) |
 | ----------- | ---------------------------- |
-| **Claude Code CLI** | `CLAUDE.md` |
-| **Cursor IDE** | `.cursorrules` / `.cursor/rules/` |
-| **GitHub Copilot** | `copilot-instructions.md` |
+| **Cross-tool** | `AGENTS.md` (recommended as the single source of truth) |
+| **Claude Code** | `CLAUDE.md`; reads `AGENTS.md` when no CLAUDE.md exists; with both, import via `@AGENTS.md` |
+| **GitHub Copilot** | Repository-level instructions file (see Copilot docs); AGENTS.md support is increasingly common across tools |
 | **Google Antigravity** | `AGENTS.md` |
-| **Google Gemini** | `GEMINI.md` |
-| **Aider** | `CONVENTIONS.md` |
+| **Aider** | `CONVENTIONS.md` and similar convention files (see Aider docs) |
+| **Formerly Cursor** | Renamed Grok Build; the old `.cursorrules` is a legacy format — see its current docs for the new rules path |
 
-### The Symlink Exploit
-To prevent maintaining 6 different rule files, utilize `AGENTS.md` as your Single Source of Truth, and generate Symlinks for the other IDEs:
-
-```bash
-ln -s AGENTS.md .cursorrules
-ln -s AGENTS.md CLAUDE.md
-```
+This table is itself volatile information: tools rename and move paths routinely. The durable move is only one — **keep a single AGENTS.md as the source of truth**, and let tool-specific files either import it or hold only that tool's unique additions. The old `.cursorrules` is legacy: do not write new rules into it, and do not maintain symlink copies the way older tutorials suggested — copies eventually contradict each other.
 
 ## The Definition of Done (DoD) & The Circuit Breaker
 
@@ -229,16 +238,20 @@ If you encounter 3 consecutive `Exit Code 1` execution failures:
 4. Request manual human intervention.
 ```
 
-## The CI/CD Git Hooks Perimeter
+## The Hooks Perimeter: Deterministic Guardrails
 
-Do not rely solely on the AI to obey rules. Enforce the rules at the kernel level using Git Hooks (e.g., Husky):
+As established above: a rule in a prompt is a suggestion; a rule in a hook is a constraint. Guardrails come in two layers:
+
+- **Agent hooks**: scripts the tool runs at lifecycle points (around tool calls, at session end, etc.) that can block dangerous commands, force formatting, or run checks before delivery. Event names and configuration differ per tool; check the docs.
+- **Git hooks**: the last gate at commit and push time, independent of any AI tool (e.g., Husky):
 
 ```bash
 # .husky/pre-commit
 pnpm typecheck || exit 1
 pnpm run lint || exit 1
 ```
-This physical perimeter guarantees that even if the AI hallucinates and attempts to commit toxic code, the operating system will block the transaction.
+
+Either layer blocks on a non-zero exit code — which is exactly why they are more reliable than constitutional prose: they do not argue, they check the exit code.
 
 ## Troubleshooting the Constitution
 

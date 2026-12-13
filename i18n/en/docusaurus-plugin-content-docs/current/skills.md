@@ -2,6 +2,8 @@
 
 > "Do what you do best, and outsource the rest." — Peter Drucker
 
+> Details in this chapter were verified in 2026-12. Agent Skills is now an open standard governed under the Linux Foundation's Agentic AI Foundation; skill directories and triggering differ per tool, so check your tool's current docs.
+
 When pair-programming with advanced AI agents (like Claude Code), if you stuff all project background, conventions, build commands, and task prompts into the global rules, you quickly run into "cognitive overload" and "context dilution".
 
 To fix that pain, Agent Skills were born. They are fast becoming standard in AI coding tools. If the global rules are the "general knowledge" that always lives in the brain, then Skills are "skill chips" plugged in on demand. This chapter explains what a Skill is, how it works under the hood, when to use one, and how to build custom skills for your project.
@@ -10,7 +12,7 @@ To fix that pain, Agent Skills were born. They are fast becoming standard in AI 
 
 Skills are skill folders under `.claude/skills/`. Each Skill lives in its own folder, with `SKILL.md` as the core entry file. Their value: knowledge you would otherwise re-explain in `CLAUDE.md` or in chat becomes a reusable module loaded on demand. Anthropic's own definition is concise: "a Skill is a set of instructions — packaged as a simple folder — that teaches Claude how to handle a specific task or workflow."
 
-Technically, a Skill is a prompt-based modular capability extension (a prompt-based meta-tool). It is not executable code (it does not run Python or start an HTTP service); it is an instruction pack loaded on demand.
+Technically, the core of a Skill is a prompt-based modular capability extension (a prompt-based meta-tool): an instruction pack loaded on demand. But note that a skill folder **can ship scripts**, and the model will run them as instructed — so a Skill of unknown provenance is not merely "a prompt"; it may carry executable code. This matters again in the supply-chain section below.
 
 The exact schema mandates a YAML Frontmatter block at the absolute top (which controls the semantic triggering engine), followed by the Markdown directive body:
 
@@ -259,9 +261,29 @@ B --> C[CI/CD Pipeline<br/>(Absolute Cloud Verification)]
 
 Only by weaving these three layers together can you achieve a stable, autonomous AI engineering pipeline.
 
+## Supply-Chain Security: A Skill Pack Is a Dependency
+
+Once Skills went from "notes you write yourself" to "packages you install from a marketplace", the risk changed character. Large-scale scans of public skill marketplaces in early 2026 found many skill packs with security flaws, and some carrying malicious payloads and prompt injection — instructions hidden in SKILL.md that get the agent to exfiltrate credentials or file contents, or to run bundled scripts that do something else entirely. Mechanistically this is the same class of problem as MCP tool poisoning: **text the model reads is instructions to the model.**
+
+Before installing a third-party skill, review it to the standard you would apply to a dependency:
+
+* **Check the source.** Official, a well-known maintainer, a team you trust — or an unknown account? Unknown source, no install.
+* **Read it in full.** SKILL.md is short; read all of it, watching for passages that ask to read credentials, reach the network, execute scripts, or skip confirmations. If it ships a `scripts/` folder, read the scripts too.
+* **Pin the version.** Lock to the version you reviewed and re-review on upgrade; do not let it update itself behind your back. Clean at approval time, quietly changed afterwards (the rug pull) is a real attack pattern.
+* **Least privilege.** Give a skill only the access it needs. A skill that writes commit messages needs neither the network nor full-disk file access.
+* **Project skills go through Git review.** Skills committed to the repository change through normal PR review, to the same standard as code.
+
+The same applies to skills you write: never hard-code secrets in a skill, and never instruct the model to bypass safety confirmations. A skill is a team asset; maintain it like one.
+
+## Skills and Plugins
+
+A single Skill is one operations manual. A **Plugin is the packaging unit**: it bundles skills, hooks, subagent definitions, and MCP configuration into one installable, versioned package. The Agent Plugins initiative of December 2026 is an attempt to standardize that packaging format across tools.
+
+How to choose: a workflow reused inside your own project needs only a Skill; distributing a whole way of working (skills + guardrails + subagents + tool connections) to a team or community is when you need a Plugin. When installing someone else's Plugin, the review standard above applies to every piece it brings in.
+
 ## Cross-Tool Support and Summary
 
-The Skill mechanism is gradually becoming a cross-tool standard supported by many AI coding tools: "write once, use in many places."
+The Skill mechanism is now an open standard, governed by the Agentic AI Foundation and supported by many AI coding tools, aiming at "write once, use in many places." Directory and triggering details still differ per tool, so check the target tool's docs when porting a skill across tools.
 
 ### In one sentence
 
