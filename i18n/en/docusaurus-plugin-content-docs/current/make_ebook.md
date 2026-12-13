@@ -112,7 +112,7 @@ Armed with our tactical blueprints, we enter the Execution rolling phase. Here, 
 
 ### 1. Initializing the Repository via Agent
 
-Open your AI-native IDE (Cursor) or your terminal Agent (Claude Code) and issue a strict, verifiable command to orchestrate the complex Docusaurus initialization:
+Open your AI coding tool (Claude Code, Codex, or an AI-native editor such as Grok Build) and issue a strict, verifiable command to orchestrate the complex Docusaurus initialization:
 
 ```text
 Utilize the `pnpm` package manager to bootstrap a standard Docusaurus v3 documentation repository.
@@ -143,9 +143,11 @@ vanish/
 
 When you command the AI to author Chapter 9, **never** just say, *"Write the next chapter."* You must utilize your IDE's context-fetching mechanism to execute a surgical, closed-loop payload delivery:
 
-* **In Cursor:** Type in the chat: `"Execute the generation of Chapter 9. Inject the following dependencies into your context: @world.md, @characters.md, @mysteries.md, and the previous state file @chapter08.md. You are strictly bound by these parameters. You must trigger and resolve Pointer #3 from mysteries.md."`
-* **In Claude Code:** Utilize its autonomous file-system exploration: `claude "Execute the payload for Chapter 9. Query the knowledge/ directory to ingest the core laws and pointer registries. Upon completion, autonomously mutate mysteries.md to update the pointer resolution status."`
-* **In Google Antigravity:** Pin the entire `knowledge/` directory into the workspace context to establish a persistent LTM cache, then execute continuous rolling generation in the inline dialog.
+* **In an editor-style tool:** name the knowledge-base files explicitly with @ references, e.g. `"Execute the generation of Chapter 9. Inject the following dependencies into your context: @world.md, @characters.md, @mysteries.md, and the previous state file @chapter08.md. You are strictly bound by these parameters. You must trigger and resolve Pointer #3 from mysteries.md."` (Exact @-reference syntax varies by tool; check your tool's docs.)
+* **In a terminal agent such as Claude Code or Codex:** use its autonomous file exploration: `Execute the payload for Chapter 9. Query the knowledge/ directory to ingest the core laws and pointer registries. Upon completion, update mysteries.md to reflect the pointer resolution status.`
+* **In a platform tool such as Google Antigravity:** bring the `knowledge/` directory into the project context (exact steps depend on the current UI), then issue rolling generation commands.
+
+Tool interfaces change every few months (verified 2026-12: Cursor has been renamed Grok Build, and Antigravity is now a 2.0 platform), so don't memorize a click path. Remember the mechanism instead: the knowledge base is files, and feeding it to the agent is either "name the files" or "let the agent go read them" — that survives every rename.
 
 *(Note: A complete reference architecture for this AI-generated Knowledge Base is available on GitHub: https://github.com/ruanqizhen/vanish )*
 
@@ -199,6 +201,8 @@ In the "Framework Preset" dropdown, select **Docusaurus**. Cloudflare will autom
 Click **Save and Deploy**. Cloudflare provisions an isolated build container, clones your Git tree, and executes the static site generation. In under 120 seconds, your project is live on a dedicated subdomain equipped with a cryptographically secure SSL certificate (e.g., `vanish.pages.dev`).
 
 From this millisecond onward, your maintenance pipeline is flawless: You simply author Markdown locally. When you type `git push`, the Cloudflare CI/CD pipeline intercepts the webhook, spins up a container, compiles the HTML, and propagates the payload to hundreds of edge nodes globally. You focus exclusively on architectural creation; you outsource the infrastructure entirely to the cloud.
+
+One more cost to budget for up front: **bilingual maintenance**. Docusaurus i18n keeps the English edition under `i18n/en/` in the same repo, and the mechanism is easy. The hard part is the recurring bill — every chapter you edit in one language leaves a translation debt in the other, and the debt accumulates silently. This very book is the example: its English edition once lagged two chapters behind, and every later update had to be done twice. Decide your policy before you start: either update both languages together and treat translation as part of editing, or state plainly on the site that the translation lags. Don't pretend it will keep up by itself. (This book runs Docusaurus 3.x, verified 2026-12; start on the current stable release and don't chase upgrades — a book is a long-lived asset, and boring dependencies are a feature.)
 
 ## Phase 4: Long-Term Asset Evolution
 

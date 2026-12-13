@@ -165,7 +165,7 @@ This slashes your cognitive load instantly without risking codebase corruption.
 This is the most critical, yet universally ignored, safeguard in legacy engineering. Before you mutate logic, you must mathematically "Lock" its current state—including its undocumented bugs.
 
 **The Prompt:**
-*"Write comprehensive characterization tests for this legacy function. Do not try to fix any logic; your goal is to cover 100% of its current behavior and all edge cases. These tests are my safety net for refactoring."*
+*"Write comprehensive characterization tests for this legacy function. Do not try to fix any logic; your goal is to cover as much of its current behavior and main edge cases as you can. These tests are my safety net for refactoring."*
 
 ### Phase 3: Define Lethal Architectural Boundaries
 
@@ -183,3 +183,13 @@ Commit these as hyper-atomic Pull Requests. If a PR cannot be comprehended by a 
 ### Phase 5: Static Analysis Convergence
 
 Never trust AI code blindly. Run the AI's output through relentless Static Analysis engines (e.g., SonarQube, ESLint). Static tools operate on absolute mathematical AST parsing; they will objectively detect cyclomatic complexity breaches. The AI provides the contextual refactoring, the Static Engine provides the mathematical verification, and the Human Architect signs off on the Invariant Logic.
+
+## Large-Scale Migrations: Codemods and Agents, Each Doing Their Job
+
+The five phases above fit "change one place, think it through" refactoring. Another class of work sweeps the whole repository mechanically: replacing an API call pattern, changing a function signature referenced in hundreds of places, unifying an old idiom into a new one. Handing that to an agent file by file is expensive and produces a slightly different edit in every file; doing it by hand is simply slow. The mature division of labor has three layers:
+
+1. **Deterministic tools do the bulk:** a codemod — an AST-based transformation script, in the family of jscodeshift, ast-grep, or OpenRewrite depending on your ecosystem — handles everything expressible as a rule: pattern matching, structural replacement, bulk renames. It is fast, cheap, perfectly consistent across sites, and you can re-run it to check nothing was missed.
+2. **The agent handles the long tail:** the sites the rule can't cover — unusual call shapes, places where deciding the right edit takes semantic judgment, type errors the migration shakes loose. That contextual judgment is exactly what agents are good at.
+3. **Tests and review close the loop:** characterization tests, or at least a green full suite, before the migration; the same suite after. Review the diff in two parts — spot-check whether the codemod's rule was right, and read the agent's hand edits one by one.
+
+The rule of thumb: **if it can be written as a rule, don't let the model improvise it site by site; if it needs judgment, don't force it into a rule.** The agent also has a new role here: writing the codemod itself. Describe "turn every `foo(a, b)` into `foo({a, b})`", let it generate the transformation script, then you review the script, run the script, and read the diff. Turning one-off model improvisation into a repeatable deterministic tool is the best deal in large-scale refactoring.

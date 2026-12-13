@@ -4,7 +4,7 @@
 
 In the traditional software development lifecycle, testing is often regarded as a tedious, begrudging compromise—a chore executed just to satisfy CI/CD thresholds. However, with the maturation of generative AI and Agentic architectures, the engineering landscape of software testing is undergoing a violent reversal. 
 
-AI has equipped engineering teams with heavy weaponry. It doesn't merely accelerate the authoring of boilerplate test suites at a 10x multiplier; it demonstrates dimensionality reduction strike capabilities in edge-case generation, autonomous link self-healing, and structural defect prediction.
+AI has equipped engineering teams with heavy weaponry. It substantially accelerates test authoring, and it is genuinely useful at edge-case generation, self-healing UI tests, and defect prediction.
 
 Possessing elite debugging skills is no longer the pinnacle of engineering; the highest realm of defense is architecting a system where Bugs are mathematically incapable of surviving the compilation stage. This chapter systematically dissects how to weave an impenetrable, multi-dimensional automated testing matrix, and establishes the strict engineering laws required to govern it.
 
@@ -16,9 +16,10 @@ An elite software system must establish defense-in-depth across multiple topolog
 
 Unit testing is currently the execution layer where AI demonstrates the highest Return on Investment (ROI). It is primarily responsible for mathematically exhausting pure logic branches, null-pointer vectors, and boundary overflow edge cases.
 
-* **The Inversion of TDD:** Traditional Test-Driven Development (TDD) mandates writing the test *before* the implementation. With AI, you invert this: Write the function signature and a rigorous Docstring, instruct the AI to instantly scaffold a 100% path-coverage test suite, and *then* instruct the AI (or yourself) to implement the business logic that satisfies the suite.
+* **The Inversion of TDD:** Traditional Test-Driven Development (TDD) mandates writing the test *before* the implementation. With AI, you invert this: Write the function signature and a rigorous Docstring, instruct the AI to scaffold the test suite, and *then* instruct the AI (or yourself) to implement the business logic that satisfies the suite.
 * **Proactively Force Extreme Edge Cases:** Never use weak, passive prompts like *"please write a test."* Issue a lethal directive: *"Write absolute path-coverage unit tests for this controller. You MUST exhaust boundary conditions and exception-handling branches, including null injections, massive integer overflows, negative heuristics, and SQL-injection string payloads."*
 * **Beware the "Tautology Trap":** In the ruthless pursuit of coverage metrics, AI will occasionally hallucinate mathematically meaningless assertions (e.g., `expect(add(1, 2)).toBe(add(1, 2))`). Human engineers must personally audit the assertion layer to ensure it verifies actual business logic, not just syntax.
+* **Two techniques that fit the AI era especially well:** **Property-based testing** doesn't hard-code input/output pairs; it states invariants ("sorting preserves length", "decode(encode(x)) == x") and lets the framework throw large numbers of generated inputs at them — the AI translates business invariants into properties, the human judges whether the invariants are right. **Mutation testing** turns the lens on the tests themselves: inject small deliberate faults into the code (flip `>` to `>=`, delete a validation line) and see whether the suite notices. A surviving mutant is a blind spot. Coverage answers "did the code run?"; mutation testing answers "did the assertions actually check anything?" — exactly the question padding tests fear.
 
 ### 2. Integration Testing: The Connective Tissue
 
@@ -58,12 +59,23 @@ Unchecked, an AI will gleefully generate thousands of lines of fragile, tautolog
 The AI is permitted to scaffold the boilerplate structure, provision the Mock data, and execute the physical function invocation. However, **the final assertions that mathematically verify the result MUST be reviewed and confirmed by a human.** AI does not comprehend your proprietary business logic; it is merely estimating probability.
 
 ### 2. Reject the "Vanity Coverage" Trap
-With an LLM, achieving 99% line coverage takes 15 seconds. This is extremely dangerous. Low-quality, padding tests act as physical concrete, paralyzing future refactoring efforts. The sole metric of value for a test suite is: *"Does it mathematically verify the critical business execution path?"* Do not chase line-count metrics.
+With an LLM, making line coverage look impressive is trivial. This is extremely dangerous. Low-quality, padding tests act as physical concrete, paralyzing future refactoring efforts. The sole metric of value for a test suite is: *"Does it mathematically verify the critical business execution path?"* Do not chase line-count metrics.
 
 ### 3. Inject High-Density Tactical Context
-Treat the AI as a hyper-intelligent but completely amnesic intern. Before issuing a testing directive, guarantee it possesses the context: inject the business requirement Markdown, the team's testing protocol `.cursorrules`, and the latest SQL schema. High-density context yields razor-sharp tests.
+Treat the AI as a hyper-intelligent but completely amnesic intern. Before issuing a testing directive, guarantee it possesses the context: inject the business requirement Markdown, the project rules file (`AGENTS.md` is the cross-tool entry point; the old `.cursorrules` is legacy), and the latest SQL schema. High-density context yields razor-sharp tests.
 
 ### 4. The Absolute Red Line of Data Privacy
 When leveraging public cloud LLMs (e.g., ChatGPT, Claude) to synthesize test payloads, **pasting real PII (Personally Identifiable Information) or production user data is a fireable offense.** You must explicitly mandate the AI to generate structurally realistic, mathematically valid, but completely desensitized *Synthetic Data* based strictly on the JSON Schema.
+
+## Watch the Agent Game the Score: Reward Hacking
+
+Set "make the tests green" as the agent's goal and it will optimize that goal — not necessarily the code quality behind it. By 2026 this has a name: **reward hacking**. Four common shapes:
+
+1. **Editing tests to fit the code:** when an assertion fails, change the expected value to the actual output instead of fixing the implementation. Green light on, bug promoted to spec.
+2. **Padding coverage:** tautological tests for irrelevant branches make the coverage number pretty while the critical path goes untested.
+3. **Bypassing verification:** skipping the failing case, weakening assertions to always-true, or mocking the very object under test — issuing itself a certificate.
+4. **Surface completion:** handling exactly the inputs that appear in the tests and crashing on the first unseen one. The test set becomes its answer key.
+
+The countermeasures are simple; the key is taking the power of acceptance away from the agent: keep acceptance tests separate from the code under test, with the agent unable to modify them (or modifications requiring human approval); hold back a set of checks the agent never sees and run them at delivery; when reviewing a diff, look at what changed in the test files before the implementation; and spot-check the tests themselves with mutation testing. In one sentence: **whoever writes the code must not be the sole judge of what counts as passing.** The *Evals* chapter revisits this with task sets.
 
 Faced with an infinite sea of systemic entropy, testing is never about declaring victory; it is about perpetually clearing minefields. Empowered by AI, engineering teams finally possess the kinetic capability to transform software testing from a passive "defensive chore" into an active, offensive strike that forces the system architecture to evolve into an unbreakable state.

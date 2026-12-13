@@ -24,7 +24,7 @@ Assume we want to execute a comprehensive, post-launch architectural polish on o
 * 🟢 **The Surgical Breakdown (Micro-Stepping):**
   * **Step 1 (Data Detoxification):** Surgically correct the protagonist's stat-level inconsistency in Chapter 3, strictly bounding the context via `@characters.md`.
   * **Step 2 (Feature Injection):** Architect a dedicated React preface component featuring a smooth click-to-collapse animation state.
-  * **Step 3 (Visual Asset Pipeline):** Command the AI to synthesize Midjourney prompt strings, generate the cover, and embed the raw asset into the Docusaurus homepage layout.
+  * **Step 3 (Visual Asset Pipeline):** Command the AI to synthesize image prompt strings, generate the cover, and embed the raw asset into the Docusaurus homepage layout.
   * **Step 4 (Growth Hacking):** Instruct the AI to adopt a specific satirical persona to generate a highly viral, "forged celebrity comment section" to drive engagement.
 
 ## Live Combat Execution
@@ -63,7 +63,7 @@ By enforcing this Text Testing defense line, data-stream conflicts (such as cont
 
 A digital product targeting the hardcore 18-35 demographic requires a top-tier visual payload. We will utilize the AI to execute the entire closed-loop pipeline, from generating design prompts to frontend implementation.
 
-1. **Synthesize the Design Prompt (Midjourney / DALL-E 3 / GPT Image):**
+1. **Synthesize the Design Prompt (for whatever image tool you use):**
 We command the AI: *"Analyze the urban delivery rider, Lovecraftian Cthulhu, and anomalous-rule aesthetics of our project. Synthesize a highly optimized, comma-separated English prompt string for an AI image generator."*
 > **AI Output:** *"An urban cyberpunk street, a Chinese delivery rider standing under giant glowing eldritch neon signs, anomalous-rule horror atmosphere, hyper-detailed, neon green and deep black twilight, 8k resolution, book cover composition --ar 3:4"*
 
@@ -203,7 +203,7 @@ export function countChineseWords(text: string): number {
 #### Step 5: Retest, Achieve the Green Light
 
 We re-run the test suite. `Pass 3/3`. All green lights. 
-With this TDD safety net welded into the repository, no matter how violently the LLM hallucinates or refactors code in the future, as long as that green light stays on, you maintain 100% absolute architectural control over your core logic.
+With this TDD safety net welded into the repository, no matter how violently the LLM hallucinates or refactors code in the future, as long as that green light stays on, that contract over your core logic has a guard on duty.
 
 ---
 
@@ -220,3 +220,11 @@ pnpm typecheck && pnpm lint
 
 * **The TypeScript Guard (`pnpm typecheck`):** Allow `tsc --noEmit --watch` to silently monitor the repository in the background. The exact millisecond the AI hallucinates an Optional Property or violates an API contract, the compiler will sound a fatal alarm. You simply pipe that raw terminal error back into the AI to force an instant, flawless correction.
 * **The Formatting Guard (`pnpm lint`):** Utilize Prettier and ESLint to brutally enforce architectural hygiene. This automatically strips away the AI's sloppy habits (e.g., oscillating between single and double quotes, injecting redundant whitespace) before the file is even saved, ensuring your Git commit tree remains perfectly pristine.
+
+## The Other Half of Iteration: A Fixed Task Set as Regression
+
+The checkpoints above guard against "the code got broken." There is a class of regression they cannot catch: you switch to a new model, edit your project constitution, or raise the effort dial — everything still compiles, tests still pass, but the quality of the agent's work quietly changed. Better or worse? Judging by feel is not judging.
+
+The countermeasure is a fixed set of tasks for the agent itself: pick a dozen or two tasks from your real project (fix a known bug, add a small feature, correct one setting), write down each one's input and how it is verified (which test to run, which file to inspect), and keep the list. Every time you change models, edit the constitution, or upgrade the tool, re-run the set and record how many passed, how long it took, and what it cost. That is the evals mindset: replacing "it feels smarter" with a ledger. It works for a book project too — a fixed set of chapter QA prompts and consistency checks is your task set.
+
+The advanced part of this book has a full chapter, *Evals*, on how to build the set and do the accounting (including cost per solved task). The habit to take from here is simpler: iteration is not only adding features; you also need a fixed yardstick to notice when the ground under your feet has quietly sunk.
