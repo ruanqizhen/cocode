@@ -2,6 +2,8 @@
 
 > “不以规矩，不能成方圆。” ——《孟子》
 
+> 本章工具细节核实于 2026-12。各工具的规则文件路径与加载行为变化很快，以各工具当前文档为准。
+
 在与大语言模型（LLM）结对编程时，我们必须直面一个冷酷的技术现实：LLM 本质上是完全无状态的。模型不会记住你的项目，也不会自动理解你的工程约定。
 
 因此，问题从来不是“AI 会不会记住”，而是，你如何把规则重新注入每一次对话的上下文中。
@@ -41,6 +43,21 @@
 | 内容类型 | 架构规范、技术栈、DoD | 命令、Bug 原因、环境习惯 |
 
 
+
+## 先看全景：四件套
+
+2026 年底回头看，规则体系已经不只是“一个 CLAUDE.md”了。成熟的用法是四件套分工：
+
+| 件 | 是什么 | 解决什么 |
+| --- | --- | --- |
+| **AGENTS.md** | 项目规则文件，跨工具的统一入口 | 每次会话都要知道的：技术栈、目录约定、红线、交付标准 |
+| **Skills** | 可复用的流程包（见技能一章） | 特定任务才需要的操作手册，按需加载，不占常驻上下文 |
+| **Plugins** | 打包分发单元，把 skills、hooks、子 Agent、MCP 配置装成一个可安装的包 | 把一整套工作方式分享给团队或社区，带版本管理 |
+| **Hooks** | 在工具生命周期节点（提交前、工具调用前后等）执行的确定性脚本 | 不靠模型自觉的强制检查：格式化、lint、拦截危险命令 |
+
+四件套里最重要的一句判断是：**写在提示词里的规则是建议，写在 hook、权限和沙箱里的才是约束。** AGENTS.md 写得再严厉，模型也可能在长上下文里“忘”；hook 返回非零退出码，提交就是过不去。凡是绝不能破的红线，都应该有一道确定性护栏兜底，而不是只写在宪法里祈祷。
+
+本章接下来以 Claude Code 的 CLAUDE.md 为例讲规则文件本身；AGENTS.md 与它的关系在后面专门说。
 
 ## CLAUDE.md 的多级作用域
 
@@ -113,7 +130,7 @@
 ### 高级用法
 
 * 交互式初始化：可在初始化过程中动态确认规则
-* 多工具融合：自动吸收 `.cursorrules`、`AGENTS.md`
+* 多工具融合：自动吸收已有的 `AGENTS.md` 等规则文件（旧版 `.cursorrules` 已是 Legacy 格式，见后文）
 * 二次优化 Prompt：
 
 ```text
@@ -202,11 +219,16 @@ globs: ["src/api/**/*.ts"]
 
 ### AGENTS.md 统一入口
 
-可以作为跨工具统一规范：
+AGENTS.md 已经是跨工具的项目规则入口，并进入 Linux 基金会旗下 Agentic AI Foundation 治理。Claude Code 与它的关系（核实于 2026-12）是：
+
+* 项目里**没有 CLAUDE.md 时，Claude Code 会直接读 AGENTS.md**——只维护一份 AGENTS.md 就够了。
+* 两者**都有时，默认只读 CLAUDE.md**。想让它同时吃下 AGENTS.md 的内容，在 CLAUDE.md 里用导入语法：
 
 ```md
 @AGENTS.md
 ```
+
+所以推荐姿势是二选一：要么只写 AGENTS.md（跨工具最省心），要么 CLAUDE.md 只做一层薄壳、第一行 `@AGENTS.md` 再补 Claude 专属内容。不要两份各写一半、慢慢写出两套互相矛盾的宪法。
 
 
 
@@ -244,21 +266,15 @@ docs/
 
 Claude Code 会自动记录协作经验。
 
-### 存储结构
+### 存储与查看
 
-```text
-# 项目本地记忆（路径中的项目名经编码，实际为 ~/.claude/projects/-{encoded-path}/）
-~/.claude/projects/<encoded-project-path>/
-├── memory/          # 对话摘要与经验存储
-└── ...
+自动记忆存在本机、按项目隔离，不进 Git 仓库。具体的目录布局、文件名和查看命令随版本变化较快，本书不写死——以你所用版本的官方文档和工具内的记忆查看功能为准。
 
-# 用户全局记忆
-~/.claude/
-├── CLAUDE.md (全局)
-└── memory/ (如适用)
-```
+使用上有三条原则，比路径重要得多：
 
-> **注意：** 具体文件布局可能随版本迭代变化，请以 `claude /memory` 或官方文档为准。旧版示例中的 `MEMORY.md` / `build-commands.md` / `debugging.md` 分文件已过时，当前多为聚合存储。
+* **定期审计**：自动记忆是模型自己总结的，会记错、会过期。隔一段时间打开看一遍，删掉错误和过时的条目。
+* **重要的经验升级为规则**：反复出现、真正重要的结论，手工搬进 AGENTS.md / CLAUDE.md，从“经验”变成“宪法”。
+* **敏感信息别让它记**：密钥、口令、个人数据不该进入任何记忆文件；发现记了就删，并检查它有没有被带进仓库。
 
 
 
@@ -272,28 +288,29 @@ Claude Code 会自动记录协作经验。
 
 ## 其他工具的规则体系
 
-| 工具          | 文件                           |
+| 工具          | 规则入口（核实于 2026-12，以各工具文档为准） |
 | ----------- | ---------------------------- |
-| Claude Code | CLAUDE.md                    |
-| Cursor      | .cursorrules / .cursor/rules |
-| Copilot     | copilot-instructions.md      |
-| Antigravity | AGENTS.md                    |
-| Gemini      | GEMINI.md                    |
-| Aider       | CONVENTIONS.md               |
+| 跨工具通用    | AGENTS.md（推荐作为唯一正本） |
+| Claude Code | CLAUDE.md；没有时读 AGENTS.md，两者都有时可用 `@AGENTS.md` 导入 |
+| Copilot     | 仓库级 instructions 文件（路径见 Copilot 文档），同时兼容 AGENTS.md 的工具越来越多 |
+| Antigravity | AGENTS.md |
+| Aider       | CONVENTIONS.md 等约定文件（见 Aider 文档） |
+| 原 Cursor   | 已改名 Grok Build；旧 `.cursorrules` 为 Legacy 格式，新规则路径以其当前文档为准 |
+
+这张表本身就是易变信息：工具改名、改路径是常态。耐用的做法只有一条——**正本只写一份 AGENTS.md**，工具专属文件要么导入它，要么只写该工具独有的增量。
 
 
 
 ## AGENTS.md 与统一宪法
 
-AGENTS.md 正在成为跨工具标准。
-
-推荐结构：
+AGENTS.md 已经是跨工具标准，并由 Agentic AI Foundation 治理。推荐结构：
 
 ```text
-AGENTS.md
-CLAUDE.md -> symlink
-.cursorrules -> symlink
+AGENTS.md          # 唯一正本：项目规则全写在这里
+CLAUDE.md          # 可选薄壳：第一行 @AGENTS.md，再补 Claude 专属内容
 ```
+
+旧版 `.cursorrules` 只作历史兼容提一句：它已是 Legacy 格式，不要再往里面写新规则，更不要像旧版教程那样给它建 symlink 维护多份副本——副本迟早互相矛盾。
 
 
 
@@ -319,14 +336,19 @@ pnpm run build && pnpm run test 必须返回 0
 
 
 
-## Git Hooks 安全层
+## Hooks 安全层：确定性护栏
+
+前面说过：提示词里的规则是建议，hook 里的才是约束。护栏分两层：
+
+* **Agent hooks**：工具在生命周期节点（工具调用前后、会话结束等）触发的脚本，可以拦截危险命令、强制格式化、在交付前跑检查。具体事件名与配置方式各工具不同，以文档为准。
+* **Git hooks**：提交与推送时的最后一道门，不依赖任何 AI 工具：
 
 ```bash
 pnpm typecheck || exit 1
 pnpm lint || exit 1
 ```
 
-用于阻断错误代码进入主干。
+用于阻断错误代码进入主干。两层都返回非零就拦下——这正是它们比宪法条文可靠的地方：不讲道理，只看退出码。
 
 
 
