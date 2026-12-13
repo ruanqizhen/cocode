@@ -4,7 +4,7 @@
 
 For decades, the core paradigm of software engineering has remained immutable: humans do the thinking, and computers do the executing. Today, however, the rise of Large Language Models (LLMs) has empowered machines to aggressively encroach upon the exclusively human domain of "thinking."
 
-When developers first witness Cursor autonomously refactoring a massive project, Claude seamlessly fixing broken tests, or GitHub Copilot generating an entire, complex function in a single breath, they often experience a profound sense of dissonance. On one hand, they marvel at this seemingly magical leap in productivity; on the other, a lingering anxiety sets in: *if AI can already write code this autonomously, am I still needed?*
+When developers first witness an AI coding tool autonomously refactoring a massive project, Claude Code seamlessly fixing broken tests, or GitHub Copilot generating an entire, complex function in a single breath, they often experience a profound sense of dissonance. On one hand, they marvel at this seemingly magical leap in productivity; on the other, a lingering anxiety sets in: *if AI can already write code this autonomously, am I still needed?*
 
 This anxiety is entirely justified. We are not experiencing a routine software tooling upgrade; we are witnessing the fundamental reconstruction of the software industry's means of production. This chapter will take you back to the origins of AI, trace the evolutionary lineage of machine intelligence and AI-assisted programming, and dismantle the underlying logic of exactly how large language models "understand" code. Understanding this history clarifies what this technological revolution has fundamentally changed—and what remains the same.
 
@@ -67,12 +67,22 @@ Source code is the ultimate fertile soil for AI. Because code is essentially a h
 | --- | --- | --- | --- |
 | **Gen 1: Syntax Completion** | IDE IntelliSense | Auto-completes variables, class names, and standard APIs | Keyboard Operator (Pure physical coding) |
 | **Gen 2: Code Continuation** | GitHub Copilot | Auto-generates functions and snippets based on local context | Line-level Supervisor (Line-by-line code review) |
-| **Gen 3: Conversational Coding** | ChatGPT / Cursor | Generates modules and debugs via natural language prompts | R&D Coach (Orchestrating module logic) |
-| **Gen 4: Agentic AI** | Claude Code / Windsurf | Autonomously plans, reads/writes files, runs tests, and fixes bugs | Architect and Final Judge (Setting boundaries) |
+| **Gen 3: Conversational Coding** | ChatGPT / AI-native editors | Generates modules and debugs via natural language prompts | R&D Coach (Orchestrating module logic) |
+| **Gen 4: Agentic AI** | Claude Code / Codex | Autonomously plans, reads/writes files, runs tests, and fixes bugs | Architect and Final Judge (Setting boundaries) |
 
 We have transitioned from tools that save us a few keystrokes to autonomous AI Agents capable of scanning an entire project's architecture, analyzing complex dependencies, rewriting multiple files simultaneously, invoking the terminal to run test suites, and self-correcting when errors arise. AI has evolved from a passive "autocomplete plugin" into a tireless, 24/7 junior engineering team.
 
 This evolution brings a profound paradigm shift to software engineering: the raw ability to type out implementation code is rapidly depreciating, while the value of system-level design, architectural abstraction, and constraint management is scaling infinitely.
+
+### 2025–2026: Agents Move from Demos into the Pipeline
+
+If fourth-generation agents were still keynote demos around 2024, then in 2025–2026 they genuinely moved into the everyday development pipeline. This stretch of history is close enough that it should be written with restraint — tool names will change; what lasts is the structural shift. Five threads are worth recording:
+
+- **Reasoning models became the default**: models learned to "think before answering," working through multiple internal steps first; "how long to think" became a tunable dial (effort / thinking) — fast answers for simple tasks, deep thought for hard ones. Much of a coding agent's ability to plan, debug, and self-correct comes from this step.
+- **Standards began to converge**: MCP (Model Context Protocol) unified how agents connect to tools, `AGENTS.md` became the cross-tool project rules file, and Agent Skills packaged reusable workflows in an open format; these standards came under the Linux Foundation's Agentic AI Foundation rather than remaining one company's private format. Tools can be swapped; rules and skills travel with you.
+- **Agents moved from foreground to background**: a coding agent no longer just sits in your terminal waiting for Enter. Background sessions, cloud execution, multiple agents working in parallel in isolated workspaces, scheduled tasks — the code-producing side became "a fleet of agents," while the side reviewing their output is still human. This sets up the bottleneck at the end of this chapter.
+- **Open weights caught up**: open-weight models such as DeepSeek, Kimi, Qwen, and GLM kept lowering the bar for usable capability; running locally, or bringing your own API key to open-source tools (BYOK), became a legitimate option. Models are no longer only something you rent by subscription.
+- **An acquisition and renaming wave**: leading tools were acquired, renamed, and merged in quick succession — Cursor became Grok Build, Windsurf became Devin Desktop, and Google moved Gemini CLI and Jules users toward Antigravity. Some tool names in earlier editions of this book no longer exist. That itself is a lesson: **betting your workflow on a product name is risky; betting it on standards, files, and your own judgment is not.**
 
 ## Why Can Large Models Write Code?
 
@@ -141,9 +151,20 @@ graph LR
 
 From writing raw assembly code to adopting Python, humans have relentlessly built layers of abstraction to make computers easier to control. Historically, the final, impenetrable barrier to the holy grail of "programming via natural language" was the machine's inability to parse human ambiguity. Today, LLMs have completely obliterated that barrier.
 
-Make no mistake: underlying system architectures, highly optimized core algorithms, and latency-critical hardware integrations will always require a cadre of elite, hardcore software engineers. However, the sheer volume of jobs dedicated to routine application development and basic CRUD operations will shrink dramatically. Given the massive influx of talent the software industry absorbed during the tech boom of the last decade, this impending supply-demand imbalance suggests that average developers are facing a severe, unprecedented industry winter.
+Make no mistake: underlying system architectures, highly optimized core algorithms, and latency-critical hardware integrations will always require a cadre of elite, hardcore software engineers. Demand for routine application development and basic CRUD work will be compressed — that much is not in doubt. But "how much, and how fast" cannot be settled by speculation alone. Fortunately, by late 2026 we had our first serious empirical evidence.
 
-In the face of this irreversible technological torrent, anxiety, resistance, or willful ignorance are useless strategies. When an AI can pump out code ten times faster than a human, the value of a programmer isn't erased—it is profoundly displaced.
+A Harvard working paper by Chen and Stratton, *Artificial Intelligence in the Firm: Bottlenecks in Software Production* (revised November 2026, **not yet peer reviewed** — keep that caveat attached), used Jellyfish data to track 655 firms and 720,542 engineers (January 2021 to August 2026), comparing outcomes before and after adoption of AI coding agents. Twelve months after adoption:
+
+- Lines of code **+44.0%**, commits **+36.0%**, pull requests opened **+35.7%** — code output really did surge;
+- but resolved Jira issues rose only **+13.7%** (marginally significant) and epics **+18.0%** — finished software grew far less;
+- engineering headcount changed by **-2.6%** (not statistically significant), with no detectable decline in junior hiring — at least in this data, no mass layoff materialized;
+- time from PR submission to merge rose **+56.1%** (from a baseline of about 3.56 days), and comments per PR rose **+38.6%**.
+
+The authors' conclusion is restrained: AI greatly increased code output, had a much smaller effect on final software output, had no detectable effect on employment — and **code review became the new bottleneck**. The producing side sped up; the verifying and absorbing side did not keep pace, so the queue grew at the review stage.
+
+Read these numbers with their caveats: this is a working paper, not settled fact; the sample is firms that adopted agents and use an engineering-data platform, not the whole industry; and twelve months is far from the end state. But it does correct a popular fantasy — the reality is not "AI replaces programmers overnight," it is "production and review fall out of balance." The bottleneck moved from the keyboard to judgment. That is precisely this book's through-line.
+
+In the face of this irreversible technological torrent, anxiety, resistance, or willful ignorance are useless strategies. When AI makes code output surge while the review queue keeps growing, the value of a programmer isn't erased—it is profoundly displaced.
 
 Your future core competency will no longer be memorizing the esoteric syntax of a specific framework or bragging about your typing speed. In a world where the cost of generating code trends toward zero, an elite programmer's moat will be defined by three new personas:
 

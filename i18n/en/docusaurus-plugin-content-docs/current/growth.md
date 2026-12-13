@@ -6,7 +6,7 @@ The advent of every epoch-making technology is inevitably accompanied by a utopi
 
 The brutal evolutionary reality of the tech industry, however, is profoundly counter-intuitive: the more popularized AI becomes, the more the gap between individuals doesn't just fail to shrink—it violently rips open at an exponential rate.
 
-When AI frees up 80% of your daily operational time, you face the most severe existential test of your career: Will you ruthlessly reinvest this overflowing productivity dividend back into upgrading your own cognitive architecture? Or will you slump into a comfortable "intellectual wheelchair," allowing your core engineering abilities to quietly and permanently atrophy?
+When AI frees up a large share of your daily operational time (the exact share varies by person and task — no invented number here), you face the most severe existential test of your career: Will you ruthlessly reinvest this overflowing productivity dividend back into upgrading your own cognitive architecture? Or will you slump into a comfortable "intellectual wheelchair," allowing your core engineering abilities to quietly and permanently atrophy?
 
 This chapter strips away the utopian illusions of the AI era, exposing the cruel reality of exponential inequality. We will also provide a high-intensity "No-AI Offline Coding Regimen" and a comprehensive "12-Month Skill Leap Roadmap" to ensure you remain the apex predator in the ecosystem.
 
@@ -23,7 +23,7 @@ Without a profound, underlying bedrock of hardcore engineering knowledge, an ord
 ### Skill Inflation
 The democratization of AI allows literally anyone to generate a script that runs. Many junior developers mistake this for a flattening of the skill curve. This is a fatal illusion.
 
-Historically, an ordinary person couldn't even reach a 70, while a master could score a 90 (a 90:0 output gap). Today, AI lifts the ordinary person straight to a 70. But the master wields that exact same AI to jump to a 95—and utilizes the saved time to execute *ten* 95-point projects in one breath. The output gap instantly morphs into a crushing 950:70.
+Historically, an ordinary person couldn't even reach a 70, while a master could score a 90 (a 90:0 output gap). Today, AI lifts the ordinary person straight to a 70. But the master wields that exact same AI to jump to a 95—and utilizes the saved time to execute *ten* 95-point projects in one breath. The output gap instantly morphs into a crushing 950:70. (This is illustrative arithmetic, not a statistic — it is meant to show the direction of the gap, not a precise multiple.)
 
 When the execution cost of *"building a thing"* drops to zero, the strategic judgment of *"what to build, why to build it, and exactly how robust it needs to be"* becomes the only scarce commodity left in the market. That judgment is forged exclusively through reading elite source code, triggering catastrophic production outages, and rolling in the mud of legacy systems for years. You can never use a slick 50-word Prompt to instantly download the technical taste another engineer spent a decade bleeding for.
 
@@ -38,7 +38,7 @@ The human brain is bound by the biological law of "Use It or Lose It." By perman
 
 ## The Future of the Programmer
 
-AI will not directly replace programmers. However, programmers who expertly wield AI will completely annihilate programmers who refuse to adapt, or who degenerate into passive appendages of the machine. You must ruthlessly reinvest your newfound 80% time dividend into the domain of the **"Expert-Generalist"**—the only domain immune to automation.
+AI will not directly replace programmers. However, programmers who expertly wield AI will completely annihilate programmers who refuse to adapt, or who degenerate into passive appendages of the machine. You must ruthlessly reinvest your newfound time dividend into the domain of the **"Expert-Generalist"**—the only domain immune to automation.
 
 ```mermaid
 graph LR
@@ -53,6 +53,21 @@ AI can understand ASTs (Abstract Syntax Trees), but it cannot understand the ble
 
 ### Advance Downward (Hardcore Fundamentals)
 AI can write beautiful REST APIs, but when confronted with underlying performance tuning, concurrent race conditions, distributed consensus, or memory leaks, it frequently hallucinates lethal, confident-sounding garbage. You must plunge deep into the bedrock: understand Linux kernel scheduling, database locking mechanisms, and raw network protocols. When the AI-generated system inevitably triggers a catastrophic avalanche in production, your hardcore fundamental knowledge will be the only stabilizing force capable of saving the company.
+
+### How Do Junior Engineers Grow Up Now?
+
+There is an unavoidable question here: if agents take over junior tasks — writing CRUD, filling in tests, fixing small bugs — what do junior engineers grow on? The old path was "soak up judgment across a large volume of simple tasks," and those are exactly the tasks agents do best. Outsourcing all of them is maximally efficient in the short term and dismantles your own talent pipeline in the long term: five years from now, where do your senior engineers come from?
+
+Evidence first, anxiety second. The Harvard working paper by Chen and Stratton (revised November 2026, not peer reviewed; 655 firms, 720,542 engineers) found that twelve months after adopting AI coding agents, engineering headcount showed no significant change and junior hiring showed no detectable decline. In other words, so far, "junior roles wiped out by agents" has not shown up in the data. But hiring continuing is not the same as development taking care of itself — how juniors grow after they are hired is each team's own homework.
+
+The answer is not to reclaim simple tasks and do them by hand. It is to change the growth path: **from writing to reviewing and judging.**
+
+- **Review real PRs**: have juniors review output from agents and colleagues, writing down their own judgment first (what does this code assume, where will it break), then comparing against senior reviewers' comments. Review is the gym where judgment is built — and review queues are long right now, so practice material is not scarce.
+- **Judge first, then ask the AI**: form your own hypothesis and write down your expectation before letting the agent verify or refute it. Reverse the order and all you learn is nodding.
+- **Small tasks with a complete loop**: give a junior a small but complete task — requirements, spec, implementation, tests, release, retrospective — owned end to end. Agents may be used, but the decisions and the accountability are theirs. Closed-loop experience cannot be outsourced.
+- **Rotate through on-call and debugging**: watching logs and handling small production incidents is the fastest way to learn how a system actually behaves. The agent can run alongside; it cannot run instead.
+
+For team leads, this means development has to be deliberately protected and written into the process, not left to happen on its own. For junior engineers, it means your edge is no longer "writing fast" but "judging accurately" — and judgment is fed by exactly those things: review, debugging, and closed loops.
 
 ## Preventing Technical Atrophy
 
@@ -89,14 +104,14 @@ If you intend to stand at the absolute apex of this global computing wave, execu
 
 **Execution Priorities:**
 - **Shatter Tech Stack Barriers:** If you are a frontend specialist, force yourself to utilize AI to architect a highly concurrent Python/Go microservice. Vice versa for backend devs.
-- **Master Context Engineering:** Master surgical context commands — for Claude Code use `@filename` references and `/memory` / `/clear` / `/compact` (Cursor uses `@Files` / `@Codebase`). Eradicate the habit of engaging in 100-turn chat logs. Master token-pruning and the art of the "Hard Reset."
+- **Master Context Engineering:** Master surgical context commands — `@filename` references and session commands like `/clear` / `/compact` — and sediment project rules into `AGENTS.md` / `CLAUDE.md` (the old `.cursorrules` is Legacy; stop writing new rules there). Eradicate the habit of engaging in 100-turn chat logs. Master token-pruning and the art of the "Hard Reset." Tool names change — Cursor is now Grok Build — but rules files and context habits are assets you can take with you.
 - **Deploy Custom Connectors:** Architect and deploy a bespoke MCP (Model Context Protocol) Server for your engineering team. Bridge the AI directly to your proprietary enterprise databases and private internal APIs, granting the LLM physical agency in the real world.
 
 ### Phase 3 (Months 7 - 9): TDD-Driven Autonomous Pipelines
 **Core Objective:** Evolve from a "Code Writer" into a "Behavioral Verifier."
 
 **Execution Priorities:**
-- **Harness Agentic Debugging:** Master the execution of fully autonomous CLI Agents (like Claude Code or Aider). Command the AI to proactively execute test suites, ingest raw stack traces, and self-heal its own bugs without human intervention.
+- **Harness Agentic Debugging:** Master the execution of fully autonomous CLI Agents (like Claude Code or Codex). Command the AI to proactively execute test suites, ingest raw stack traces, and self-heal its own bugs — and learn to review what they produce. From this phase on, review skill is a mainline skill, not an accessory.
 - **Ruthless TDD Philosophy:** Architect an impenetrable, high-density safety net of unit and integration tests. You must lock the probabilistic, highly non-deterministic AI inside a cage of absolute, mathematical determinism.
 
 ### Phase 4 (Months 10 - 12): Multimodal Architecture & Cyber Assets
@@ -104,7 +119,7 @@ If you intend to stand at the absolute apex of this global computing wave, execu
 
 **Execution Priorities:**
 - **Master Multimodal Vision Models:** Execute pixel-perfect, one-click compilations of Figma design drafts directly into production UI code. Plunge into the fundamentals of Machine Learning and data sanitization, welcoming the dawn of the Software 2.0 era.
-- **Rapid Prototype Deployment:** In the AI era, the lifecycle from a whiteboard idea to a deployed MVP (Minimum Viable Product) has collapsed from months to hours. Aggressively deploy your independent SaaS ideas or open-source utilities to the live market. Allow your code to accrue real-world wealth, reputation, and leverage—executing a dimensionality reduction strike on the traditional, artisanal software industry.
+- **Rapid Prototype Deployment:** In the AI era, the lifecycle from a whiteboard idea to a deployed MVP (Minimum Viable Product) has compressed dramatically. Aggressively deploy your independent SaaS ideas or open-source utilities to the live market. Allow your code to accrue real-world wealth, reputation, and leverage—executing a dimensionality reduction strike on the traditional, artisanal software industry.
 
 ## Power Stems from the Fulcrum
 
