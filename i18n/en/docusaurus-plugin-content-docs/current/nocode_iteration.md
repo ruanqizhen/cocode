@@ -80,7 +80,7 @@ Execute the following payload sequentially. **Do not** batch these prompts into 
 #### Phase 0: System Initialization
 ```text
 Architect a 3D Low-Poly Space Shooter within a single-file HTML payload.
-- Inject the Three.js dependency via an ESM importmap CDN, with the es-module-shims compatibility layer first: <script src="https://unpkg.com/es-module-shims@1.8.0/dist/es-module-shims.js"></script> (do NOT add async, or the shim may load after the importmap is parsed and fail), then <script type="importmap"> to import three.
+- Inject the Three.js dependency via an ESM importmap CDN (follow the current recommended setup in the Three.js official docs).
 - Instantiate the Player Mesh at the bottom-center of the viewport. The Mesh automatically translates positively on the Z-axis.
 - The Camera Rig must follow the Player on a delayed interpolation curve (Chase Cam).
 - Inject a deep-space Skybox and a neon wireframe ground-plane.
@@ -200,7 +200,7 @@ By injecting the exact `stderr` logs, you provide the AI with a mathematical CT 
 
 ## Core Survival Heuristics for the Uninitiated
 
-The following heuristics will prevent 90% of the catastrophic failures encountered by junior AI engineers:
+The following heuristics will prevent most of the catastrophic failures encountered by junior AI engineers:
 
 ### 1. Weaponize "Tailwind CSS" for Instant UI Polish
 
@@ -208,7 +208,7 @@ If you command an AI to generate a web app without layout constraints, it defaul
 
 Because LLMs have ingested millions of React/Tailwind repositories, this single sentence forces the AI to instantly upgrade the visual architecture, outputting a highly polished, Silicon Valley-grade interface.
 
-> **Note:** Tailwind v3 CDN is `https://cdn.tailwindcss.com`, v4 recommended `https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4`; the old CDN may fail on v4. If the model still outputs the legacy import, replace manually.
+> **Note:** Tailwind's CDN setup differs by version and old snippets may fail on newer versions; follow the official Tailwind docs (verified 2026-12). If the model still outputs a legacy import, replace it manually.
 
 ### 2. Sever Backend Dependencies in V1
 
@@ -219,3 +219,7 @@ Integrating physical databases, JWT Authentication arrays, or external API route
 Veteran developers often instinctively critique AI output: *"Is this code DRY? Is the Big-O time complexity optimal? Is the naming convention PEP-8 compliant?"* 
 At this stage of prototyping, **ignore all of it.** The only metric that matters is: *Does the payload execute without crashing?* Your immediate objective is not to write elegant enterprise infrastructure; your objective is to rapidly establish the cognitive absolute that *"I am capable of commanding an AI to build software."* 
 Elegance comes later, during the Refactoring cycles.
+
+### 4. Take Every Milestone Home
+
+Iteration happens inside the platform's chat box, but the results must not live only there. Each time a version runs, export or copy the code locally with a dated or versioned filename; with app generators (Bolt, Lovable, v0, Replit), confirm export works before investing time. Data is the same: progress in LocalStorage belongs to the current browser only, so anything important needs an export backup. And the red line from the previous chapter still holds: secrets such as API keys never go into front-end files, and never get uploaded to a public repository with the code.

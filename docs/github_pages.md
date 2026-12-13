@@ -18,7 +18,7 @@
 
 如果你想拥有一座长期存在、完全由你做主的个人主页，你就需要一个更稳定、更正式的发布方式。
 
-这一章我们将使用全球最著名的代码托管平台——GitHub 提供的免费静态网站服务——GitHub Pages。你无需租用服务器，无需购买域名，也无需学习复杂的运维知识。只需要点几下鼠标，5 分钟后，你就会拥有一个真正运行在互联网中的个人主页。
+这一章我们先使用 GitHub 提供的免费静态网站服务——GitHub Pages。你无需租用服务器，无需购买域名，也无需学习复杂的运维知识。只需要点几下鼠标，你就会拥有一个真正运行在互联网中的个人主页。GitHub Pages 不是唯一选择，本章后面还会介绍 Cloudflare Pages 和 Vercel——先学会一条路，再看地图。
 
 
 ## 第一步：用自然语言勾勒你的个人主页
@@ -109,7 +109,7 @@ AI 会替我们把这些抽象的审美翻译成真正运行的网页代码。�
 
 根据你使用的工具不同，提取代码的方式略有差异：
 
-* **如果你用的是 Claude Artifacts 或 ChatGPT Canvas**：在生成的网页预览界面右下角或顶部，你会看到一个明显的“下载文件（Download）”图标（通常是一个向下的小箭头或代码文件图标）。点击它，浏览器就会自动把网页下载到你的电脑上。
+* **如果你用的是 Claude Artifacts 或 ChatGPT Canvas**：在生成的网页预览界面里找到“下载/导出”按钮（位置各平台不同、也常改版，以界面为准），点击后浏览器会把网页下载到你的电脑上。
 * **如果你用的是普通 AI 聊天窗口**：在 AI 输出的代码块右上角，点击 **Copy code（复制代码）**。然后在电脑桌面上新建一个文本文件（TXT），把代码粘贴进去，保存关闭。
 
 下载或保存完成后，找到这个文件，右键选择**重命名**，将其名字彻底修改为：**`index.html`**
@@ -160,7 +160,7 @@ flowchart TD
 1. 登录 GitHub 后，点击页面右上角的 **`+`** 号图标，选择 **New repository**（新建仓库）。
 2. **Repository name (仓库名称)**：**这里有一个非常关键的“隐藏彩蛋”！** 请务必精准输入：`你的用户名.github.io`（例如你的 GitHub 用户名是 `tom`，那么这里就填写 `tom.github.io`）。
 3. **Description (描述)**：可以简单写一句介绍（选填），例如“我的 AI 定制个人主页与社交导航”。
-4. **Public/Private**：建议选择 **Public（公开）**。历史版本中 Free 账户需 Public 才能启用 Pages，但自 2023 年起 Free 账户也可从 Private 仓库发布 Pages（页面本身仍是公开可访问的）。对于个人主页，Public 更易管理、且利于展示。若需隐私，可选 Private，但注意：无论仓库是 Public 还是 Private，最终生成的 Pages 网站都是**公开互联网可访问**的，并非私有站点。
+4. **Public/Private**：建议选择 **Public（公开）**，对个人主页更易管理、也利于展示。免费账户能从哪类仓库发布 Pages，规则以 GitHub 官网为准（核实于 2026-12）。但有一条不变：无论仓库是 Public 还是 Private，最终生成的 Pages 网站都是**公开互联网可访问**的，并非私有站点，不要往里面放任何私密内容。
 5. **Initialize this repository with**：勾选 **Add a README file**（添加自述文件）。这一步非常重要，它能帮我们自动初始化仓库环境。
 6. 滑动到页面最下方，点击绿色的 **Create repository**（创建仓库）按钮。
 
@@ -209,7 +209,7 @@ flowchart TD
 
 点击保存后，GitHub 会在后台自动为我们启动构建服务器。
 
-1. 耐心等待 1 到 2 分钟。
+1. 耐心等待几分钟。
 2. 刷新当前的 Pages 设置页面，你会看到页面顶部多出了一个带有绿色背景的高亮通知栏：
 > **Your site is live at `https://<你的用户名>.github.io/`**
 
@@ -227,11 +227,20 @@ flowchart TD
 | **1. 迭代开发** | 在 AI 聊天框里输入新需求（如“帮我加一个网易云音乐的卡片”），下载更新后的 HTML 代码。 |
 | **2. 准备文件** | 确保新文件依然命名为 `index.html`（如果有新图片，确保文件名也一致）。 |
 | **3. 覆写上传** | 打开 GitHub 对应的仓库页面，点击 **Add file** -> **Upload files**，将新的文件拖拽进去。 |
-| **4. 自动部署** | 点击 **Commit changes** 提交。GitHub 会自动在后台重新发布，约 1 分钟后，原链接就会自动更新！ |
+| **4. 自动部署** | 点击 **Commit changes** 提交。GitHub 会自动在后台重新发布，稍等片刻，原链接就会自动更新！ |
 
 我们在前面几章里，用 AI 制作的小游戏、小工具等，也可以用同样的方法下载下来，把它们逐一上传到 GitHub，并将链接挂在你的个人主页上。你的主页，就会成为你所有 AI 作品的“中央大本营”。
 
 
+
+## 不止 GitHub Pages：Cloudflare Pages 与 Vercel
+
+GitHub Pages 适合入门，但它只是静态托管的一种。等你站点多起来、想绑自己的域名，就会遇到另外两个常见选择（核实于 2026-12，额度与价格以官网为准）：
+
+- **Cloudflare Pages**：把 GitHub 仓库连上，之后每次推送自动部署；如果你的域名和 DNS 本来就放在 Cloudflare，绑自定义域名最顺手。本书和作者的多个站点，代码托管在 GitHub、实际就部署在 Cloudflare 上——代码放哪和网站跑在哪，本来就可以分开。
+- **Vercel**：同样是连仓库自动部署，对前端框架的支持和预览部署（每个 PR 一个预览链接）做得顺手，适合用框架做站的人。
+
+怎么选，一句话：只想最快把一个静态页面发出去，用 GitHub Pages；域名在 Cloudflare、站点越来越多，用 Cloudflare Pages；用前端框架、想要预览链接，用 Vercel。三家都能绑自定义域名，流程大同小异：在平台里添加域名，按平台给出的记录去域名服务商处配 DNS，等生效即可，HTTPS 证书通常由平台自动处理（以平台说明为准）。域名是你的门牌号，托管平台只是房东——门牌在自己手里，换房东就不怕。
 
 ## 零基础玩家的 GitHub 避坑红线
 
@@ -250,4 +259,4 @@ flowchart TD
 * **主页预览**： [https://qizhen.xyz/](https://qizhen.xyz/)
 * **开源源码**： [https://github.com/ruanqizhen/ruanqizhen.github.io](https://github.com/ruanqizhen/ruanqizhen.github.io)（用户站点仓库，符合 `username.github.io` 命名规范）
 
-> **澄清：** `ruanqizhen/ruanqizhen` 是 GitHub Profile 特殊仓库（用于展示个人主页 README 的介绍页），而真正的 Pages 用户站点仓库名为 `ruanqizhen.github.io`。若使用自定义域名（如 `qizhen.xyz`），需在 Pages 设置中配置 Custom domain 并添加 CNAME 文件或 DNS 解析。
+> **澄清：** `ruanqizhen/ruanqizhen` 是 GitHub Profile 特殊仓库（用于展示个人主页 README 的介绍页），而真正的 Pages 用户站点仓库名为 `ruanqizhen.github.io`。作者的站点实际部署在 Cloudflare 上、绑定自定义域名 `qizhen.xyz`；若你用 GitHub Pages 绑自定义域名，需在 Pages 设置中配置 Custom domain 并按提示配 DNS 解析。
