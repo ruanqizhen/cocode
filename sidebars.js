@@ -83,6 +83,7 @@ const sidebars = {
         'ai_agent_prompt',
         'ai_agent_code',
         'nodejs',
+        'volatile',
       ],
     },
     {
