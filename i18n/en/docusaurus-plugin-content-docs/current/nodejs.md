@@ -2,19 +2,10 @@
 
 > "Mighty oaks from little acorns grow." — English Proverb
 
-Before learning Claude Code, almost all of us run into a command like this:
+First, an outdated premise to retire: **installing Node.js is no longer a prerequisite for running Claude Code.** The official recommendation is now the native install (one install script, no Node dependency, auto-updates; see the Claude Code chapter); installing via npm is merely the fallback route.
 
-```bash
-npm install -g @anthropic-ai/claude-code
-```
+So why does this appendix chapter still exist? Because Node.js and npm remain unavoidable infrastructure for understanding the modern AI toolchain: plenty of command-line tools, MCP servers, and frontend projects run on this ecosystem, and you will run into `npm install -g` sooner or later. This chapter isn't about installing anything first; it's about understanding how this ecosystem works, and why AI programming tools mostly grow in this soil.
 
-For developers coming from Python, Java, or C++, this line looks a little unfamiliar.
-
-Why isn't it `pip install`? Why isn't it a downloadable installer? Why would Anthropic distribute a heavyweight AI agent through Node.js, an ecosystem originally tied to JavaScript?
-
-To answer that, we need to meet two names first: Node.js and npm.
-
-They are not the main characters of Claude Code, but they are the infrastructure that keeps the whole AI toolchain running. Understanding them is not about becoming a front-end developer; it is about understanding why modern AI programming tools adopted today's architecture.
 
 ## Node.js
 
@@ -51,30 +42,12 @@ With a traditional synchronous model, every wait stalls the whole program. Node.
 Node.js has another important advantage — cross-platform support.
 Whether it is Windows, macOS, or Linux, the same JavaScript code runs almost unchanged. Developers do not need to maintain separate versions per operating system, so a tool like Claude Code can cover almost every development environment.
 
-## Node.js and Claude Code
+## Node.js and AI Programming Tools
 
-Once you understand Node.js, it is easy to see why Claude Code chose it.
+Once you understand Node.js, it's easy to see why so many AI programming tools chose it: reading and writing files, launching Git and test runners as child processes, holding a long-lived streaming connection to a model API — exactly what Node.js's event loop and non-blocking I/O are best at. Add cross-platform support and a huge open-source ecosystem, and teams can stand on the community's shoulders and spend their energy on the agent itself instead of reimplementing a toolchain.
 
-Many people assume Claude Code is a standalone program compiled from Go or Rust. In fact, it is essentially a large application running on Node.js.
+What has changed is distribution. Early on, Claude Code shipped mainly through npm, so "install Node before Claude Code" was simply true. Now the native install is the official recommendation and npm is the fallback. Same tool, same ecosystem — you just no longer have to babysit a runtime in order to run it.
 
-When you type in the terminal:
-
-```bash
-claude
-```
-
-what really starts is a Node.js process.
-
-That process then scans your whole project directory, analyzes the source structure, reads the Git repository state, runs tests or build scripts as requested by the model, and even modifies files on disk. At the same time, it keeps a long-lived connection to Anthropic's servers to receive the model's streaming output.
-
-Almost all of these capabilities rest on the low-level interfaces Node.js provides:
-- File reads and writes come from the `fs` module.
-- Launching external programs like Git, Python, or npm relies on `child_process`.
-- Network communication is handled by the HTTP-related modules.
-
-In short, the AI model does the thinking, while Node.js carries that thinking out on your computer.
-
-Anthropic chose Node.js not because JavaScript is more advanced, but because it already offers mature file-system interfaces, good cross-platform support, and a huge open-source ecosystem. Building on the Node.js community lets the team focus on the AI agent itself instead of reimplementing a whole toolchain.
 
 ## npm: the software center of the Node.js world
 
@@ -83,9 +56,9 @@ If Node.js is the engine that runs programs, **npm** (Node Package Manager) is t
 Its role is much like Python's `pip`, Rust's `Cargo`, or Java's `Maven`.
 When developers finish a tool, they publish it to the central npm registry. Everyone else can then download, install, and resolve dependencies and versions with a single command, without copying files by hand or configuring complex environments.
 
-After more than a decade, npm has accumulated millions of open-source packages, making it one of the largest open-source registries in the world. Today, many command-line tools, including Claude Code, are published to developers this way.
+After more than a decade, npm has accumulated millions of open-source packages, making it one of the largest open-source registries in the world. Today, many command-line tools are published to developers this way; Claude Code's fallback npm install is one of them.
 
-This deconstructs the mystery of the installation command:
+Which demystifies the installation command you will inevitably meet:
 
 ```bash
 npm install -g @anthropic-ai/claude-code
@@ -101,34 +74,28 @@ By default, npm installs a package into the current project directory, for that 
 
 That is also why most command-line developer tools use a global install.
 
-## Installing Node.js
+## Installing Node.js (When You Actually Need It)
 
-To run Claude Code, first install Node.js locally.
+You need Node.js if you run frontend projects, tools distributed via npm, or Claude Code's fallback npm install. The simplest path is the current stable installer from the official Node.js website — ordinary software, keep clicking "Next" — which sets up Node.js, npm, and the PATH for you.
 
-If this is your first time with this ecosystem, the simplest path is to download the installer from the official Node.js website. The install works like ordinary software — just keep clicking "Next". It sets up Node.js, npm, and the PATH for you, which is enough for most people.
+If you maintain multiple projects pinned to different Node.js versions, a version manager such as **fnm** (Fast Node Manager) is the better tool: several versions side by side, quick switching, no reinstalling.
 
-If you often maintain multiple projects that need different Node.js versions, a version manager such as **fnm** (Fast Node Manager) is recommended. It lets you keep several Node.js versions side by side and switch quickly without reinstalling, which is why many professional developers prefer it.
-
-Either way, after installing, reopen the terminal and verify with:
+After installing, reopen the terminal and verify:
 
 ```bash
 node -v
-```
-(If the terminal prints a version number such as `v22.15.0`, Node.js is installed.)
-
-Then run:
-
-```bash
 npm -v
 ```
-(If it prints a version number such as `10.9.2`, the whole runtime is ready.)
 
-At this point your computer is connected to the global JavaScript open-source ecosystem and has everything needed to run Claude Code.
+If both print version numbers (the exact digits are whatever current stable you installed), the environment is ready.
 
-## Do I Need to Learn JavaScript to Use Claude Code?
+A side note: Python's toolchain has modernized quickly too. These days **uv** commonly manages Python versions, virtual environments, and dependencies — roughly a version manager and package manager in one, Node-world style. For Python as well, install the current stable release rather than copying exact version numbers from old tutorials.
+
+
+## Do I Need to Learn JavaScript to Use AI Programming Tools?
 
 No.
 
-Installing Node.js does not mean you must learn JavaScript. For most Claude Code users, Node.js is just a runtime — much like installing Python does not mean studying how the Python interpreter is implemented.
+Understanding what Node.js and npm are is a different thing from writing JavaScript. For most users of AI programming tools, this ecosystem is just a runtime: knowing what `npm install -g` does, how global and project-local installs differ, and roughly how to read a version number is plenty. JavaScript syntax and Node.js APIs can wait until you actually need them.
 
-As long as Node.js is installed correctly, Claude Code runs. If you already write JavaScript or TypeScript, Node.js gives you more ways to extend Claude Code; but if you work in Python, Go, Rust, Java, or C++, you can simply treat it as underlying infrastructure.
+If you already write JavaScript or TypeScript, the ecosystem gives you more ways to extend your toolchain. If you work in Python, Go, Rust, Java, or C++, treat it as underlying infrastructure: install it when needed, and it won't stand in your way when it isn't.
