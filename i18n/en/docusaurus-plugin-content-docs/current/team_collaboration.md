@@ -40,10 +40,13 @@ AI introduces a massive variable of chaos: every developer utilizes different Pr
 
 ### The Core Schema of the Team Constitution
 
-- **Unified Toolchains & Shadow AI Eradication:** You cannot stop developers from using AI. You must provide compliant, enterprise-grade AI tooling (e.g., Cursor Enterprise, GitHub Copilot). You must enforce a lethal zero-tolerance policy against injecting proprietary `.env` secrets into un-audited cloud models.
-- **Explicit Code Ownership (human fallback):** every core module must have a real human Owner. The AI may write 90% of the code, but a human must press Merge and take full responsibility for that 90%. Only then can the team let the AI run.
-- **Making AI code visible:** add a short comment marker above complex AI-generated logic (e.g. `// AI-GENERATED: Claude Sonnet`, `// REVIEWED-BY: Zhang San`). No heavy docs needed — just let the next person know what they are looking at.
+- **Unified Toolchains & Shadow AI Governance:** You cannot stop developers from using AI. Provide compliant, enterprise-grade AI tooling (e.g., GitHub Copilot Enterprise, team plans of Claude Code / Codex, or Grok Build (formerly Cursor) for teams — note how many of these tools were acquired and renamed during 2026; sign contracts against the current vendor and data terms, not last year's name). Enforce zero tolerance for injecting proprietary `.env` secrets into un-audited cloud models. Current shadow-AI governance is not a ban list; it is three things: a compliant channel good enough that people actually use it, egress auditing and sensitive-data interception at the gateway, and a periodic inventory of what the team really uses, allowlisting the frequent tools. Bans drive it underground; a channel plus auditing keeps it visible.
+- **Explicit Code Ownership (human fallback):** every core module must have a real human Owner. The AI may write the bulk of the code, but a human must press Merge and take full responsibility for every merged line. Only then can the team let the AI run.
+- **Making AI code visible:** add a short comment marker above complex AI-generated logic (e.g. `// AI-GENERATED: <tool/model name>`, `// REVIEWED-BY: Zhang San`; model names rotate — record the one actually used, and don't bake a specific model into team policy as a permanent format). No heavy docs needed — just let the next person know what they are looking at.
 - **The duty to defend a review:** the PR author must be able to answer any Reviewer question about the design intent of any AI-written line. If they cannot explain "why it is written this way", the PR is rejected.
+- **Agent identity and permissions:** cloud/background agents should not work under an employee's personal credentials. Give them a dedicated service account or GitHub App identity, scoped to the repositories and operations they need (opening PRs is not merging; reading issues is not reading secrets), with short-lived, revocable credentials. Audit logs can then separate "a human did this" from "an agent did this," and offboarding doesn't mean hunting down automation parked under one person's name.
+- **Organization policy and auditing:** which repositories may use cloud agents, which models/vendors are allowlisted, and whether code may leave for a cloud model belong in organization-level policy enforced by the platform, not in individual discretion. Every agent run leaves a trace: who assigned it, which model ran, which files changed, what it cost.
+- **Cost attribution:** subscription quotas, credits, and API bills must break down by team (and for heavy teams, by person/project). Teams that cannot attribute cost end up either throttling everyone or receiving a month-end bill nobody owns. The point is not grading individuals; it is finding which task types burn money and whether they are worth it (see cost per solved task in the cost-control chapter).
 
 ## Crystallizing the Project Knowledge Graph
 
@@ -53,10 +56,9 @@ To ensure that a newly onboarded engineer—or a freshly booted AI Agent—can i
 
 ```plaintext
 project-root/
-├── CLAUDE.md              # The Global Constitution (Architectural intent, security taboos. Active for all Agents.)
-├── .cursor/rules/         # Cursor rules directory (`.cursorrules` is legacy — do not use both)
-├── AGENTS.md              # Universal entrypoint - Single Source of Truth for all IDEs (symlink .cursor/rules/ and CLAUDE.md to this if needed)
-├── .claude/skills/        # The Modular Skill Library (Reusable automation and review workflows. Avoid .ai-skills/ split)
+├── AGENTS.md              # Cross-tool rules entrypoint (the single source of truth: architecture intent, security taboos, agent boundaries)
+├── CLAUDE.md              # Claude Code entrypoint; without it, Claude Code reads AGENTS.md directly, and with both you can import via @AGENTS.md instead of maintaining two copies
+├── .claude/skills/        # Shared Skills library (tool-specific directories per each tool's docs)
 ├── docs/
 │   ├── ARCHITECTURE.md    # The holistic system map (Microservice bounding boxes, Data persistence layers, API routes.)
 │   └── PRODUCT.md         # The Decision Log (Records WHY a specific architecture was chosen over another.)
@@ -64,9 +66,9 @@ project-root/
 
 ### The CI/CD Knowledge Sync (Preventing Context Rot)
 
-Rule files are highly susceptible to "Context Rot." An outdated `.cursor/rules/` file (legacy `.cursorrules`) is lethal; it will force the AI to continuously generate deprecated, toxic APIs. The organization must enforce Rule Updates as a hard Blocker in the PR process:
+Rule files are highly susceptible to "Context Rot." An outdated rules file is lethal; it will force the AI to continuously generate deprecated, toxic APIs. (The old `.cursorrules` is legacy — stop writing new rules into it.) The organization must enforce Rule Updates as a hard Blocker in the PR process:
 
-> **The Protocol:** When a developer refactors a foundational module, they are mathematically required to update `ARCHITECTURE.md` and `.cursor/rules/` (or `AGENTS.md` single source) in the same PR. If the context is not synced, the PR is rejected. This guarantees the next Agent boots up with a pristine worldview.
+> **The Protocol:** When a developer refactors a foundational module, they are required to update `ARCHITECTURE.md` and `AGENTS.md` in the same PR. If the context is not synced, the PR is rejected. This guarantees the next Agent boots up with a pristine worldview.
 
 ## Deploying the Automated Intercept Perimeter
 

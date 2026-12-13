@@ -15,8 +15,8 @@ For a Large Language Model, processing raw `.txt` files is catastrophic; the lac
 Markdown, with its aggressively minimalist "syntactic sugar," achieves three massive, AI-native architectural advantages:
 
 - **Ultimate Token Compression Ratio:** A single character (like `#` or `-`) instantly and flawlessly transmits complex "hierarchical nesting" and "relational matrices" to the model's neural network, utilizing near-zero tokens.
-- **Native Attention Anchoring:** During their multi-billion-dollar pre-training phases, cutting-edge frontier models (GPT-4, Claude 3.5) devoured the entirety of GitHub's repositories and global technical blogs. These models possess a hardwired, mathematical reflex to the structural skeleton of Markdown. They can parse Markdown headers to instantly isolate the subject, predicate, and core architectural constraints.
-- **Flawless Diff-Review Targeting:** Whether you are utilizing Cursor's Composer or Aider's autonomous patching, Markdown's raw-text nature empowers AI Agents to execute sub-millisecond, line-level `git diff` operations, injecting code rewrites with absolute precision and minimal computational overhead.
+- **Native Attention Anchoring:** During pre-training, frontier models devoured the entirety of GitHub's repositories and global technical blogs. These models possess a hardwired, mathematical reflex to the structural skeleton of Markdown. They can parse Markdown headers to instantly isolate the subject, predicate, and core architectural constraints.
+- **Flawless Diff-Review Targeting:** Whether you are using an editor's agent mode or Aider's autonomous patching, Markdown's raw-text nature empowers AI Agents to execute line-level `git diff` operations, injecting code rewrites with precision and minimal computational overhead.
 
 ---
 
@@ -63,7 +63,7 @@ export function authenticate(token: string): boolean {
 ````
 
 > [!WARNING]
-> **Never** author a raw, isolated code block without a language suffix (i.e., pure triple backticks ```` ``` ````). If elite terminal Agents (like Claude Code or Cursor) cannot detect the language attribute, they will abandon precise AST rewriting. Instead, they will bluntly attempt to overwrite the entire 500-line file from scratch, virtually guaranteeing a catastrophic context collapse or a severed API session.
+> **Never** author a raw, isolated code block without a language suffix (i.e., pure triple backticks ```` ``` ````). If elite terminal Agents (like Claude Code or Codex) cannot detect the language attribute, they will abandon precise AST rewriting. Instead, they will bluntly attempt to overwrite the entire 500-line file from scratch, virtually guaranteeing a catastrophic context collapse or a severed API session.
 
 ### Data Schemas and Relational Mapping
 
@@ -111,9 +111,9 @@ When you need to define lethal "minefields" or "unbreakable architectural laws" 
 
 When the Harness architecture of an AI Agent compresses its prompt payload, its token-trimming algorithms assign exponentially higher mathematical weight to Blockquotes. In the underlying Attention Matrix of the LLM, these formatted blocks act as semantic anchors that the model cannot ignore.
 
-### Tactic 3: The Standard Machine Protocol (The `.cursorrules` Blueprint)
+### Tactic 3: The Standard Machine Protocol (The `AGENTS.md` Blueprint)
 
-Never write instructions for an AI using soft, humanized prose. Below is a brutally optimized, context-engineered protocol template. You can copy and paste this directly into your repository's `.cursorrules` or `AGENTS.md` file:
+Never write instructions for an AI using soft, humanized prose. Below is a brutally optimized, context-engineered protocol template. Copy it into your repository root as `AGENTS.md` — that is the current cross-tool rules entrypoint mainstream coding agents read (Claude Code reads it directly when no `CLAUDE.md` exists). The old `.cursorrules` is legacy; stop writing new rules into it, and migrate existing content into `AGENTS.md` so the whole team shares one source of truth.
 
 ```markdown
 # The AI Agent Execution Protocol

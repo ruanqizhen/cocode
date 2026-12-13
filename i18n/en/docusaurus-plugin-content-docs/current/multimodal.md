@@ -2,7 +2,7 @@
 
 > "A picture is worth a thousand words." — English Idiom
 
-Some early models supported only text, but as technology evolved, mainstream models have become fully multimodal. Take DeepSeek as an example: early versions were text-only, but since DeepSeek-VL / VL2 (from 2024) it supports vision, and as of 2026 major models (Claude, Gemini, GPT-4o/5, DeepSeek-V3, etc.) all have multimodal capabilities. Google Gemini itself is a native multimodal model, so when generating illustrations for this book, we didn't require external design software; we simply requested in the Google Antigravity console: *"Generate beautiful architectural diagrams for this chapter,"* and the system executed it flawlessly.
+Some early models supported only text, but multimodality is now standard across the mainstream tiers. In the 2026-12 lineup, Claude (Fable / Opus / Sonnet), the Gemini 4 family, and GPT-6.2 (Astra / Sol) can all see images; DeepSeek splits by tier — V4.1 Flash has vision, V4 Pro is text-only. So "can this model see?" is now a selection question, not a default. Check your tier before assigning visual work. Google Gemini itself is a native multimodal model, so when generating illustrations for this book, we didn't require external design software; we simply requested in the Google Antigravity console: *"Generate beautiful architectural diagrams for this chapter,"* and the system executed it flawlessly.
 
 In the domain of software engineering, the most lethal application of multimodality is not generating art—it is **Visual Debugging**. 
 
@@ -10,41 +10,31 @@ Consider this scenario: The frontend CSS is misaligned by two pixels, the Flexbo
 
 If your model only processes text, you are forced into the agonizing process of translating physical geometry into verbose paragraphs. Not only is this highly inefficient, but the inherent ambiguity of human language guarantees that the AI will misinterpret your instructions, often outputting CSS that is even more catastrophically broken.
 
-With the maturity of Multimodal LLMs (like the Claude 3.5 Sonnet and Gemini 1.5 Pro series), human-machine interaction has officially crossed into the Visual Era. AI Agents now possess a "Cyber Retina." They can natively deconstruct the DOM, parse multimedia payloads, and execute spatial logic. This chapter will demonstrate the explosive power of visual engineering applied to frontend architecture, UI self-healing, and automated browser testing.
+With multimodal LLMs now standard in the mainstream tiers, human-machine interaction has crossed into the Visual Era. AI Agents now possess a "Cyber Retina." They can natively deconstruct the DOM, parse multimedia payloads, and execute spatial logic. This chapter will demonstrate the explosive power of visual engineering applied to frontend architecture, UI self-healing, and automated browser testing.
 
-## The Architectural Duel: Passive Vision vs. Active Vision
+## The Agent's Three Kinds of Eyes
 
-At the absolute frontier of AI engineering, tools like Claude Code and Google Antigravity have adopted radically different—yet complementary—philosophies regarding visual processing:
+An earlier edition of this chapter framed Claude Code and Google Antigravity as a duel — passive vision versus active vision, one waiting for you to feed it images, the other opening a browser on its own. That split is outdated: today's mainstream coding agents can do both, and the real difference is the default workflow and how much permission you grant. What is worth distinguishing is where the visual feedback comes from. There are three routes:
 
-```text
-┌────────────────────────────────────────────────────────────────────────┐
-│            The Multimodal Architecture of AI Programming               │
-├───────────────────────────────────────┬────────────────────────────────┤
-│       Claude Code (Passive Vision)    │Google Antigravity (Active Vision)│
-├───────────────────────────────────────┼────────────────────────────────┤
-│  * Relies on devs manually feeding    │  * Integrates a headless Browser│
-│    images (paste/drag).               │    Subagent to acquire vision. │
-│  * Features instant clipboard paste   │  * Autonomously synthesizes rich│
-│    and drag-and-drop image import.    │    media artifacts (screenshots).│
-│  * A ruthless "See Image -> Write    │  * An autonomous QA Engineer    │
-│    Code" execution engine.            │    capable of visual self-healing.│
-└───────────────────────────────────────┴────────────────────────────────┘
-```
+| Source of vision | How it works | Good for | Watch out |
+| --- | --- | --- | --- |
+| You feed it images | You screenshot, drag, or paste; the agent looks and edits | Pinpointed visual bugs, napkin sketches, design mockups | Crop and annotate; don't throw in a full-screen capture (Law 1 below) |
+| The agent looks itself | The agent opens a browser (computer use / browser agent), clicks, fills forms, screenshots, records, and fixes against what it sees | Frontend self-healing, end-to-end verification, regression checks | This is real browser access: scope the sites and accounts, and treat page content as untrusted input (prompt injection) |
+| Voice and design files | You dictate the request; or hand over a Figma export / design screenshot plus constraints to rebuild | Fast task assignment, design-to-code | Voice carries intent, not precision; design files need hard constraints — colors, spacing — not just a picture |
 
-### Claude Code: Passive, Targeted Vision
+### Feeding images: targeted vision
 
-While Claude Code operates as a hardcore CLI tool inside your terminal, its underlying Harness framework is equipped with a lightweight image-processing pipeline. It ingests human visual data via two primary vectors:
+The most basic and still most common route. Screenshot a UI defect or error dialog, drag or paste it into the conversation, and the harness encodes it into context; design assets work the same way, dragged in or referenced by file path, giving the model pixel-level context. The upside is aim: it looks where you point. The downside is that it depends entirely on you — states you never captured are states it never sees.
 
-* **Clipboard Injection:** When you spot a catastrophic UI rendering defect or a cryptic error popup, simply screenshot it. Press `Cmd + V` (or `Ctrl + V`) directly inside the terminal, or drag an image file / use `/image` to import. The CLI Harness encodes the image and injects it into the context window.
-* **Design Asset Import:** Drag screenshots or Figma-exported assets into the terminal or reference them via file path. The model then gains pixel-level context for precise UI reconstruction.
+### The agent looks itself: browser verification
 
-### Google Antigravity: Active Autonomous Vision
+Coding agents such as Claude Code and Antigravity can now open a browser themselves: after editing frontend code, they load the page, click buttons, fill forms, and screenshot or record at key steps, then fix another round if the result looks wrong. Those screenshots and recordings become its work artifacts, which you can annotate like a document; it then repairs against your annotations.
 
-In stark contrast to Claude's passive consumption, Google Antigravity acts as an autonomous mothership executing "Active Vision."
+This turns "fix it and I'll take a look" into "fix it and look first," which is what makes frontend self-healing and automated visual testing real. But think about permissions: it is operating a real browser that can log in and submit. Give it a test account and scoped sites, not your everyday browser and real credentials; and text read from a page is data, not instructions — the same point the prompt-injection chapter makes.
 
-Powered by Gemini's native Computer Use APIs, it embeds a headless Browser Subagent directly into its execution loop. When the Agent modifies a React component, it doesn't wait for you to verify the render. It silently spins up a Chromium instance, navigates the DOM, clicks buttons exactly like a human user, and captures high-resolution DOM snapshots and MP4 video recordings.
+### Voice input and design-to-code
 
-These multimedia artifacts are injected into the Artifacts panel. You can intuitively review its "Proof of Work" and—just like marking up a Google Doc—use your mouse to draw bounding boxes and leave red-pen annotations directly on the AI's screenshots. The Agent instantly extracts the physical coordinates from your markup and executes the required CSS patches.
+Two more entry points have become routine. Voice: dictate "tighten the spacing on this card, make the button orange" and let it transcribe and execute. Dictation moves intent fast but cannot carry precision — hex values, pixels, and filenames still belong in typed text or rule files. Design-to-code: hand the agent a Figma file or design screenshot to rebuild as components. Quality depends less on how clearly it sees than on how hard your constraints are: color system, spacing rules, component library, responsive breakpoints. The more specific you are, the less the output resembles a lottery. The coffee-shop case below is this route.
 
 ## Use Case 1: Compiling Napkin Sketches into React Components
 
@@ -231,7 +221,7 @@ To maximize the extraction power of the AI's "Cyber Retina" and prevent the mode
 
 If you are debugging a tiny 12-pixel icon misalignment, **absolutely do not** upload a raw, 4K resolution screenshot of your entire IDE. The model's neural attention matrix will be violently diluted by millions of pixels of background noise.
 
-* **The Golden Standard:** Utilize a cropping tool to surgically extract only the localized DOM failure. Use a digital red marker to draw a high-contrast circle around the exact bug, and write explicit text (e.g., "OVERLAP ERROR") pointing to it. A multimodal model's detection recall rate approaches 100% when visual payloads contain high-contrast red annotations.
+* **The Golden Standard:** Utilize a cropping tool to surgically extract only the localized DOM failure. Use a digital red marker to draw a high-contrast circle around the exact bug, and write explicit text (e.g., "OVERLAP ERROR") pointing to it. A cropped image with high-contrast red annotations gets the defect located far more reliably than a full-screen capture — there is no trustworthy public number for exactly how much, but the direction is clear: smaller image, clearer marks, fewer misses.
 
 ### Law 2: Inject Lethal Spatial Constraints
 

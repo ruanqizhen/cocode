@@ -2,11 +2,13 @@
 
 > You're absolutely right
 
+先说清体裁：这一章是段子集，收集的是社区流传的 AI 翻车语录，数字和出处多为网友自述，未经核实，看个乐、长个记性即可。段子背后的真问题——阿谀、幻觉、摸鱼——后面三章认真讲。
+
 ## 经典道歉系列
 
 - **"You're absolutely right, and I apologize for overlooking that detail."**
   
-Claude 的标志性开场白。有海外网友统计，在一个下午的深度重构 session 中，Claude 说了整整 47 次 "You're absolutely right"。
+Claude 的标志性开场白。有网友自述在一个下午的深度重构 session 中数到几十次 "You're absolutely right"（具体次数是段子的一部分，不必当真）。
 
 - **"I sincerely apologize for the confusion. Let me fix that right away."**
 
@@ -211,7 +213,7 @@ AI：**"明白了，我来修复它……"**
 无限死亡循环，直到整个 Chat 面板的上下文窗口被噪声彻底塞爆。
 
 
-- 有网友在 Hacker News 报告：AI 连续修复了同一个环境 Bug 8 次，每次的开头都是掷地有声的 **“This time it should definitely work”**，而每次丢过来的都是完全一样的错误代码。
+- 有网友在 Hacker News 吐槽：AI 连续修复同一个环境 Bug 好几次，每次的开头都是掷地有声的 **“This time it should definitely work”**，而每次丢过来的都是完全一样的错误代码。
 
 - 用户：停！！别再改了！求求你停手！
 

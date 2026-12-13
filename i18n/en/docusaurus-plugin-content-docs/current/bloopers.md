@@ -2,11 +2,13 @@
 
 > You're absolutely right
 
+A note on genre first: this chapter is a joke collection — community-circulated AI bloopers whose numbers and attributions are mostly self-reported and unverified. Enjoy them, and take the hint. The real problems behind the jokes — sycophancy, hallucination, laziness — get serious treatment in the next three chapters.
+
 ## The Classic Apology Series
 
 - **"You're absolutely right, and I apologize for overlooking that detail."**
   
-Claude's signature opening line. One developer online counted that during a single deep-refactoring session, Claude said "You're absolutely right" exactly 47 times in one afternoon.
+Claude's signature opening line. One developer reported counting it dozens of times in a single deep-refactoring session (the exact count is part of the joke; don't take it literally).
 
 - **"I sincerely apologize for the confusion. Let me fix that right away."**
 
@@ -191,7 +193,7 @@ AI: **"Understood, let me fix it..."**
 
 An infinite loop of death ensues, until the context window of the entire chat panel is completely stuffed with noise.
 
-- A user reported on Hacker News: The AI continuously tried to fix the exact same environment bug 8 times in a row. Every time, it started with a resounding **"This time it should definitely work"**, and every time, it spit back the exact same broken code.
+- A user vented on Hacker News: The AI kept trying to fix the exact same environment bug over and over. Every time, it started with a resounding **"This time it should definitely work"**, and every time, it spit back the exact same broken code.
 
 - User: "STOP!! Stop changing it! I beg you to stop!"
 
