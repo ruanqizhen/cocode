@@ -25,11 +25,11 @@ A quintessential AI Shit Mountain looks like this: Lying dormant in your `src/` 
 
 The true terror of an AI Shit Mountain is not just that you are "afraid to touch it." It is that **you physically cannot perceive what is broken, let alone why it exists.**
 
-This is not a theoretical alarmist claim. Brutal empirical data has exposed the terrifying accumulation velocity of this new technical debt. A deep telemetry analysis by GitClear, scanning over 211 million lines of production commercial code (including data from Google and Meta) between 2020 and 2024, exposed three chilling trends:
+This is not pure alarmism; research has begun quantifying how fast the mountain grows. First, the basis of the numbers: the figures below come from GitClear's analysis of a sample of commercial codebases from 2020–2024 (sample and classification methodology are in GitClear's original report). They describe trends in that sample, not a universal law for every team; cite them with their source, not as context-free verdicts. In that sample, three trends stand out:
 
-* **The Explosion of "Copy/Paste" (Code Cloning):** The percentage of cloned code skyrocketed from 8.3% in 2021 to 12.3% in 2024.
-* **The Death of Refactoring:** The percentage of code churn categorized as "reuse and refactoring" plummeted violently from 25% to under 10%.
-* **Extreme Code Churn:** The percentage of code that was either heavily mutated or completely deleted within *two weeks* of being written spiked massively.
+* **The rise of "copy/paste" (code cloning):** cloned code rose from 8.3% in 2021 to 12.3% in 2024.
+* **The death of refactoring:** code changes categorized as reuse/refactoring fell from 25% to under 10%.
+* **Rising short-term churn:** code heavily mutated or deleted within two weeks of being written rose markedly.
 
 To combat architectural entropy, human engineers forged the absolute law of **DRY (Don't Repeat Yourself)**. But the marginal compute cost of an LLM generating code is effectively zero. An AI possesses zero anxiety regarding DRY; its probability engine vastly prefers to simply brute-force and hallucinate redundant logic rather than execute a surgical refactor.
 
@@ -37,9 +37,9 @@ To combat architectural entropy, human engineers forged the absolute law of **DR
 
 Mainstream LLM benchmarks (like HumanEval) project the illusion that AI synthesizes flawless architecture. But these benchmarks are constrained to a *"write once, evaluate once"* paradigm. In production engineering, code is a living organism; it survives through continuous, violent iteration.
 
-To quantify the degradation of AI code quality across continuous lifecycles, research teams from the University of Wisconsin, Washington State, and MIT architected the **SlopCodeBench** test suite. They forced LLMs to repeatedly mutate and expand their own generated code *without* access to previous conversational context (perfectly simulating a developer "reopening a legacy project to add a feature").
+To quantify how AI code quality degrades across continuous iteration, researchers built the **SlopCodeBench** test suite: models repeatedly expand and modify their own generated code *without* access to previous conversation history — simulating "reopening an old project and carrying on."
 
-After stress-testing 473 real-world, open-source Python repositories, the telemetry was devastating:
+Again, the basis first: the numbers below are what that benchmark measured under its experimental setup (with a set of real open-source Python repositories as the human comparison). They describe the specific scenario of memoryless repeated iteration, not the average of all AI programming; see the original study for setup and raw data. Under that setup, the results are grim:
 
 - **77% of iterative trajectories suffered catastrophic structural erosion.** Code complexity aggressively centralized into a handful of god-functions. On average, the number of highly complex functions (Cyclomatic Complexity ≥ 10) exploded from 3.6 to 23.7 per repository. Elegant 20-line logic blocks were violently bloated into 200-line monstrosities.
 - **Human legacy code is objectively cleaner:** The verbosity (bloat) of AI-generated code was measured at 2.3x higher than authentic human repositories, and the structural decay rate was 2.0x faster. Bluntly: the average code written by a mediocre human is architecturally superior to the bottom quartile of AI output.
@@ -61,21 +61,21 @@ When a human developer modifies a fragile function for the third time, their bio
 The aesthetic decay of code is merely a surface-level symptom. The true, devastating cost manifests in the hidden economics of engineering operations.
 
 First, the invisible **Token Explosion.**
-SlopCodeBench telemetry revealed that from the initial commit to the late stages of an iteration cycle, the average API Token overhead required to resolve the exact same class of bug exploded by **2.2x**. The longer and more bloated the code becomes, the more Tokens the AI must ingest to map the context. The bloated context causes the AI to output even messier code, which in turn demands even more Tokens to process in the next round. This creates an apocalyptic, money-burning positive feedback loop. When a junior developer boasts that they *"shipped a module for 5 cents of API calls,"* they are utterly blind to the fact that by the 20th iteration, the operational overhead will have scaled exponentially.
+Under SlopCodeBench's setup, from the early to the late stages of iteration, the average token cost of handling the same problem grew by **2.2x** (same basis as above). The longer and more bloated the code becomes, the more Tokens the AI must ingest to map the context. The bloated context causes the AI to output even messier code, which in turn demands even more Tokens to process in the next round. This creates an apocalyptic, money-burning positive feedback loop. When a junior developer boasts that they *"shipped a module for 5 cents of API calls,"* they are utterly blind to the fact that by the 20th iteration, the operational overhead will have scaled exponentially.
 
 Second, the catastrophic **"Great Toil Shift."**
-SonarSource's "State of Developer Toil" telemetry indicates that 88% of developers are actively suffering from the negative downstream impacts of AI technical debt. While 75% agree that AI eradicates the "drudgery" of typing code, the total percentage of their workweek consumed by "drudgery" has not decreased by a single minute.
+SonarSource's developer survey (self-reported questionnaire data; proportions vary with the sample — see the original report) found that most respondents felt AI's negative impact on technical debt; and while most agreed AI reduces the drudgery of typing code, the share of their week consumed by drudgery had not decreased.
 
 What happened? In the legacy era, a programmer's drudgery was defined as *"manually typing boring boilerplate."* Today, the drudgery has mutated into *"manually reverse-engineering and reviewing highly confident, undocumented AI code, and managing apocalyptic mountains of technical debt."*
 
-Historically, the ratio of reading code to writing code was roughly 10:1. When AI accelerates code generation by 10x, human engineers are instantly buried under an avalanche of unverified Sedimentary Rock. The exact millisecond the human's cognitive load capacity is breached, the project spirals into a fatal state: **"Blisteringly fast MVP launch; completely paralyzed maintenance lifecycle."**
+Reading code has always taken far more time than writing it. When AI accelerates generation dramatically, human engineers are buried under an avalanche of unverified Sedimentary Rock. Review becomes the new bottleneck: the faster the output, the longer the review queue — a point the review chapters return to. The exact millisecond the human's cognitive load capacity is breached, the project spirals into a fatal state: **"Blisteringly fast MVP launch; completely paralyzed maintenance lifecycle."**
 
 ## The Three Epochs of Shit Mountain Evolution
 
-Because the marginal cost of code generation is trending toward absolute zero, the software engineering discipline is about to suffer violent tectonic shifts. The accumulation velocity of Technical Debt will reach absurd, unprecedented scales. Industry architects project the following three evolutionary epochs:
+Because the marginal cost of code generation is trending toward zero, software engineering may be in for violent tectonic shifts. The three epochs below are this book's scenario exercise, not industry consensus or a promised timetable — read them as a thought experiment:
 
 ### Phase 1: The Hyperplasia Bubble (Present - 2028)
-Code volume explodes by 10x to 100x. A nimble 5-person startup can architect and ship a full-stack SaaS platform in 7 days—a feat that previously required 50 engineers grinding for 6 months. The resulting Shit Mountain eclipses Mount Everest, but fortunately, the soil is still relatively loose. The primary danger in this epoch is not the rot itself, but the fanatical, MBA-driven inertia of *"If it compiles, ship it."* A Product Manager will inevitably challenge the engineering team: *"The AI generated this feature in 3 minutes; why are you demanding 3 days to refactor it?"* During this phase, if a module crashes, the standard operating procedure is simply to execute `rm -rf` and force the AI to hallucinate it from scratch.
+Code volume expands dramatically. A small team can ship in days a full-stack SaaS platform that once took a far larger team far longer. The resulting Shit Mountain eclipses Mount Everest, but fortunately, the soil is still relatively loose. The primary danger in this epoch is not the rot itself, but the fanatical, MBA-driven inertia of *"If it compiles, ship it."* A Product Manager will inevitably challenge the engineering team: *"The AI generated this feature in 3 minutes; why are you demanding 3 days to refactor it?"* During this phase, if a module crashes, the standard operating procedure is simply to execute `rm -rf` and force the AI to hallucinate it from scratch.
 
 ### Phase 2: The Collapse and Stratification (2028 - 2031)
 The first generation of massive, enterprise systems entirely scaffolded by AI "Vibe Coding" enters the brutal deep-maintenance lifecycle. When these systems require critical dependency upgrades or endure SOC2 security audits, engineering teams will face a devastating realization: **Absolutely no human can safely mutate the core architecture.**
