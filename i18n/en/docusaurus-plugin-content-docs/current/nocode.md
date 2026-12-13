@@ -50,7 +50,9 @@ Because the AI Agent now handles the grueling translation from logic to syntax, 
 
 Virtually all frontier AI platforms natively support zero-shot web application generation. You can execute these workflows on ChatGPT, Claude, Gemini, Meta AI, Kimi, or DeepSeek. While the underlying intelligence models vary, for the scope of single-file web applications, any frontier model is vastly overqualified.
 
-*(Note: The examples in this chapter were originally validated on [Meta AI](https://meta.ai/) and Claude 3.5 Sonnet, utilizing their built-in interactive Canvas features for instant visual feedback. As of July 2026, major platforms have introduced rate limits and daily quotas, and Canvas/Artifacts features typically require login — please check the official quota pages. Prepare backup tools like Claude, ChatGPT, Gemini, and save critical code locally.)*
+*(Note: The examples in this chapter were originally validated on [Meta AI](https://meta.ai/) in 2024–2025, when its free tier was relatively generous. Free quotas change constantly: as verified in 2026-12, major platforms generally enforce rate limits and usage quotas, and app generators such as Bolt, Lovable, v0, and Replit each have their own free tiers and export rules — always check the official pages. Prepare backup tools like Claude, ChatGPT, and Gemini, and save critical code locally.)*
+
+Two routes are worth distinguishing. This chapter uses the first: generate a single web file inside a chat tool's Canvas/Artifacts. The second is an app generator (Bolt, Lovable, v0, Replit), which builds a whole project from one sentence and deploys it for you. That is more convenient, but check before you invest time: can you export the code, where does the data live, and can you move away later? Generating takes a minute; moving house can take a day.
 
 When testing AI tools, normal conversational queries consume negligible compute. However, deploying software requires highly iterative, multi-turn prompting. Ensure you are using a tier that supports sustained limits and be aware of current rate restrictions.
 
@@ -66,7 +68,7 @@ Output the entire payload as a single, runnable HTML file containing all CSS and
 Immediately mount the payload to the Canvas and execute it.
 ```
 
-In under 30 seconds, the model will output a mathematically sound, fully interactive physics engine running directly in your browser window.
+After a short wait, you will see a working game running directly in your browser window.
 
 ### What is the "Canvas"?
 
@@ -223,3 +225,13 @@ Architect a high-fidelity Memory Match (Concentration) card game.
 - Upon clearing the board, render an aggressive, screen-shaking "VICTORY" animation overlay with a Play Again button.
 Generate as a single, runnable HTML file and mount it to the Canvas.
 ```
+
+## After It Generates: What Then?
+
+Getting the game running is only half the job. The other half is: who owns this thing, where does the data live, and who fixes it later? Five things to do right after generating, while they are still cheap:
+
+1. **Take the code home.** Do not rely on the platform's share link — links expire, accounts break, platforms change rules. Download or copy the HTML file locally with a clear name. If you use an app generator, confirm it supports code export first; be cautious with important projects on platforms that do not.
+2. **Know where the data lives.** Most programs in this chapter store records in the browser's LocalStorage: switch computers or browsers, or clear browser data, and the records are gone; nothing syncs between phone and computer. Fine for play; for long-term bookkeeping or vocabulary progress, add export/import backup, or eventually a real backend (later chapters).
+3. **Never put secrets in the front end.** A web page file is public — anyone who views the source sees everything in it. An API key, password, or token in HTML is a note on a bulletin board. Features that need a paid API either wait until you learn backends, or do not get built yet. And never upload files containing secrets to a public repository.
+4. **Deploy on your own turf.** To share with friends, publish the file to static hosting you control (GitHub Pages in the next chapter; Cloudflare Pages and Vercel later), ideally under your own domain. The address is yours, so changing platforms does not hurt.
+5. **Respect the maintenance boundary.** A single-file page suits small games, tools, and personal pages. Accounts, multiple simultaneous users, payments, or storing other people's data are a step change in complexity: real software engineering, with a backend, a database, and security review. Do not expect one prompt to cover it. Make small things solid first.

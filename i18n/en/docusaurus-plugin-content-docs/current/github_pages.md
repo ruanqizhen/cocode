@@ -14,11 +14,11 @@ Many consumer-grade AI tools provide a convenient "Share" button after generatin
 
 1. It often forces visitors to register an account on the AI platform just to view your page.
 2. The page relies entirely on the AI platform's ephemeral, temporary runtime environment. It is not *truly* your website.
-3. These platforms frequently purge their temporary cache. Within a few weeks, your link will permanently die.
+3. These platforms may purge temporary results; sooner or later, the link dies.
 
 If you want a professional, long-term personal homepage that remains entirely under your sovereign control, you need a stable, enterprise-grade deployment pipeline.
 
-In this chapter, we will utilize **GitHub Pages**—a free, static hosting service provided by GitHub, the world's largest code hosting platform. You do not need to rent a Linux server, you do not need to purchase a domain name, and you absolutely do not need to learn complex DevOps pipelines. With just a few clicks, you will deploy a global, production-ready personal homepage in under 5 minutes.
+In this chapter we start with **GitHub Pages**, GitHub's free static hosting service. You do not need to rent a server, buy a domain name, or learn complex DevOps. A few clicks and you will have a real personal homepage on the internet. GitHub Pages is not the only option — later in this chapter we will look at Cloudflare Pages and Vercel. Learn one road first, then look at the map.
 
 ## Step 1: Architecting Your Homepage via Natural Language
 
@@ -103,7 +103,7 @@ The core container must be a responsive CSS Grid system (max-width: 1100px) with
 
 Whether you are utilizing ChatGPT Canvas, Claude Artifacts, Gemini, Meta AI, or any other AI tool, once the AI generates the webpage, you must extract that raw code into a physical file on your local machine.
 
-* **Using Claude Artifacts or ChatGPT Canvas:** Look for a dedicated "Download" icon (usually a downward arrow or file icon) near the preview panel. Click it, and the browser will instantly save the HTML file to your drive.
+* **Using Claude Artifacts or ChatGPT Canvas:** Find the download/export button in the preview panel (its position varies by platform and changes often — follow the interface) and click it; the browser will save the HTML file to your drive.
 * **Using a Standard Chat Interface:** Click the **Copy code** button in the top right corner of the AI's code block. Open a basic text editor (like Notepad or TextEdit), paste the code, and save the file to your Desktop.
 
 Regardless of how you saved it, locate the file, right-click, select **Rename**, and change the filename to exactly: **`index.html`**
@@ -150,7 +150,7 @@ Execute the following sequence:
 1. Log into GitHub. Click the **`+`** icon in the top right navigation bar and select **New repository**.
 2. **Repository name:** **PAY CLOSE ATTENTION!** You must name this repository precisely: `your-username.github.io` (e.g., if your GitHub handle is `tom`, you must enter `tom.github.io`).
 3. **Description:** Enter a brief descriptor (e.g., "My AI-architected personal portfolio").
-4. **Public/Private:** For a personal homepage we recommend **Public** for simplicity. Note: as of 2023, GitHub Free accounts can enable Pages on both public *and* private repositories — the old restriction that "must be Public otherwise can't enable Pages" is outdated. In either case, the published site itself is always publicly accessible on the internet.
+4. **Public/Private:** For a personal homepage we recommend **Public** for simplicity and visibility. Which repository types free accounts can publish Pages from is governed by GitHub's current rules — check the official pages (verified 2026-12). One thing does not change: the published site itself is always publicly accessible on the internet, so never put anything private in it.
 5. **Initialize:** Check the box that says **Add a README file**. This is critical for initializing the Git branch architecture on the server.
 6. Scroll to the bottom and smash the green **Create repository** button.
 
@@ -211,9 +211,18 @@ When you inevitably want to upgrade your homepage (e.g., tweaking the Tagline, i
 | **1. AI Iteration** | Feed your current HTML back into the AI. Issue new architectural commands (e.g., *"Inject a Spotify currently-playing card widget"*), and extract the updated code. |
 | **2. Local Preparation** | Ensure the new file is strictly named `index.html`. Ensure any new image assets are gathered in the same folder. |
 | **3. Push Payload** | Open your GitHub repository, click **Add file** -> **Upload files**, and drag the new payload into the staging area. |
-| **4. Auto-Deploy** | Click **Commit changes**. GitHub's webhooks will instantly detect the mutation, automatically trigger a background rebuild, and your live URL will reflect the new architecture within 60 seconds! |
+| **4. Auto-Deploy** | Click **Commit changes**. GitHub's webhooks will instantly detect the mutation, automatically trigger a background rebuild, and your live URL will reflect the new architecture shortly after. |
 
 You can utilize this exact same pipeline to host the mini-games and utilities we built in previous chapters. Simply upload them to GitHub and link to them from your homepage, transforming your `index.html` into a centralized hub for all your AI engineering creations.
+
+## Beyond GitHub Pages: Cloudflare Pages and Vercel
+
+GitHub Pages is a fine start, but it is only one kind of static hosting. Once you have several sites or want your own domain, you will meet two other common choices (verified 2026-12; quotas and pricing per the official pages):
+
+- **Cloudflare Pages**: connect a GitHub repository and every push deploys automatically. If your domain and DNS already live on Cloudflare, attaching a custom domain is the smoothest path. This book and several of the author's sites keep their code on GitHub and actually deploy on Cloudflare — where code lives and where a site runs can be two different places.
+- **Vercel**: also connect-a-repo auto-deploy, with smooth support for front-end frameworks and preview deployments (a preview link per PR). A good fit if you build with a framework.
+
+How to choose, in one line: fastest path to one static page, GitHub Pages; domain on Cloudflare and growing numbers of sites, Cloudflare Pages; front-end framework and preview links, Vercel. All three support custom domains with a similar flow: add the domain in the platform, create the DNS records it shows you at your registrar, and wait for propagation; HTTPS certificates are usually handled by the platform (see its docs). Your domain is your house number and the hosting platform is just the landlord — own the number, and changing landlords stops being scary.
 
 ## Critical Red Lines for Zero-Foundation Developers
 
@@ -221,7 +230,7 @@ While deploying code is highly rewarding, you must remain vigilant against these
 
 * **Strict Case Sensitivity:** Your primary file MUST be named exactly `index.html` (pure lowercase). Never use `Index.html` or `INDEX.HTML`. Linux web servers are violently case-sensitive; a single capitalized letter will instantly trigger a catastrophic 404 (Not Found) error.
 * **Network Resource Links:** If you command the AI to utilize external assets (like placeholder images or web fonts), verify it utilizes **Absolute HTTPS URLs** (e.g., `https://picsum.photos/200`). If you are using your own proprietary assets, you must strictly adhere to the Relative Path workflow detailed in the Advanced Engineering tip above.
-* **CDN Propagation Delay:** After you click "Commit changes," it may take several minutes for the global DNS and CDN nodes to flush their cache and serve your new code. This is standard network latency. Do not panic. Wait 3 minutes, then execute a Hard Refresh on your browser (Ctrl+F5 on Windows, Cmd+Shift+R on Mac) to bypass the local cache.
+* **CDN Propagation Delay:** After you click "Commit changes," it may take several minutes for the global DNS and CDN nodes to flush their cache and serve your new code. This is standard network latency. Do not panic. Wait a few minutes, then execute a Hard Refresh on your browser (Ctrl+F5 on Windows, Cmd+Shift+R on Mac) to bypass the local cache.
 
 ### The Author's Live Architecture
 
@@ -231,3 +240,5 @@ For reference, the author's personal portfolio was architected using this exact 
 * **Open-Source Code:** [https://github.com/ruanqizhen/ruanqizhen.github.io](https://github.com/ruanqizhen/ruanqizhen.github.io) (a user-site repository following the `username.github.io` naming convention)
 
 > **Clarification:** `ruanqizhen/ruanqizhen` is GitHub's special Profile repository (used to render the README intro on your profile page), while the actual Pages user-site repository is named `ruanqizhen.github.io`. If you use a custom domain (e.g., `qizhen.xyz`), configure the Custom domain in the Pages settings and add a CNAME file or DNS record.
+
+> **Note:** The author's sites actually deploy on Cloudflare under the custom domain `qizhen.xyz`, with code hosted on GitHub. If you attach a custom domain through GitHub Pages instead, configure the custom domain in the Pages settings and set up DNS as instructed there.

@@ -90,7 +90,7 @@ flowchart TD
 #### 0. 初始化项目
 ```text
 创建一个 3D 低多边形飞行射击游戏，单文件 HTML。
-使用 Three.js，并通过 importmap CDN 引入（需先引入 es-module-shims 兼容层：<script src="https://unpkg.com/es-module-shims@1.8.0/dist/es-module-shims.js"></script>，注意不要加 async，否则 importmap 垫片可能在 importmap 解析之后才加载导致失效；再使用 <script type="importmap"> 引入 three）。
+使用 Three.js，并通过 importmap 从 CDN 引入（具体写法以 Three.js 官方文档当时的推荐为准）。
 玩家飞机位于屏幕中央偏下，可左右上下移动，并自动向前飞行。
 相机跟随在飞机后上方。
 加入星空背景与地面网格。
@@ -218,7 +218,7 @@ Three.js 使用 CDN importmap 引入。
 
 下面是我的 AI 生成的结果：（[结果演示](https://artifacts.meta.ai/share/a/1e9a1aac-d6d4-43bf-99b2-dd7c00fef3d6?utm_source=meta_ai_web_share_copy_link&utm_medium=share&utm_campaign=ecto_share)）
 
-> **⚠️ 注意：** 上述为 Meta AI 临时分享链接，通常 30–90 天后失效或需登录才能访问，不适合作为永久演示。建议将最终 HTML 归档到你自己的 GitHub Pages（如 `https://你的用户名.github.io/项目名/`）并提供持久链接，或附上二维码、截图备份。
+> **⚠️ 注意：** 上述为 Meta AI 临时分享链接，可能失效或需登录才能访问，不适合作为永久演示。建议将最终 HTML 归档到你自己控制的静态托管（如 GitHub Pages、Cloudflare Pages）并提供持久链接，或附上二维码、截图备份。
 
 
 ## 修改错误
@@ -252,7 +252,7 @@ graph LR
 
 ## 零基础玩家的避坑黄金法则
 
-下面这几条经验，几乎能帮你避开 90% 的新手翻车现场。
+下面这几条经验，能帮你避开大多数新手翻车现场。
 
 ### 善用 “Tailwind CSS” 美化界面
 
@@ -260,7 +260,7 @@ AI 默认生成出来的网页，如果不加任何限制，通常是非常粗�
 
 Tailwind CSS 是一个现代化的界面排版工具，AI 对其极其熟悉。只要有了这句约束，AI 吐出来的网页质感就会瞬间跃迁，直接呈现出科技感拉满的“大厂产品级”观感。
 
-> **注意：** Tailwind v3 CDN 为 `https://cdn.tailwindcss.com`，v4 推荐 `https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4`，旧 CDN 在 v4 可能失效。若模型仍输出旧引入方式，需手动替换。
+> **注意：** Tailwind 各版本的 CDN 引入方式不同，旧写法在新版本可能失效，具体以 Tailwind 官方文档为准（核实于 2026-12）。若模型仍输出旧引入方式，需手动替换。
 
 
 ### 不要一开始就触碰数据库与服务器
@@ -270,3 +270,7 @@ Tailwind CSS 是一个现代化的界面排版工具，AI 对其极其熟悉。�
 ### 永远优先“能跑”，把优雅留给以后
 
 对于有经验的程序员来说，在看到 AI 生成的代码时，可能已经开始考虑代码优不优雅、命名规不规范、架构高级不高级、有没有重复逻辑等问题了。但这些都不是现阶段最重要的问题。现在真正重要的是能否快速建立“我真的能做出软件”的信心。
+
+### 每个里程碑都把成果拿回自己手里
+
+迭代是在平台的对话框里进行的，但成果不能只留在对话框里。每完成一个能跑的版本，就把代码导出或复制到本地存一份，文件名带上日期或版本号；用应用生成器（Bolt、Lovable、v0、Replit 等）的，先确认导出功能再投入时间。数据同理：存在 LocalStorage 里的进度只属于当前浏览器，重要的记录要让程序支持导出备份。还有一条红线和上一章相同：API 密钥等秘密永远不要写进前端文件，也不要随代码一起上传到公开仓库。
