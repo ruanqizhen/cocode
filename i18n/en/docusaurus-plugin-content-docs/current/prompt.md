@@ -142,15 +142,21 @@ So when making a web game, you can say "you are a veteran arcade game designer";
 
 A good role setting is like putting a specific pair of glasses on the AI.
 
-## The Iteration Loop: Maintain State
+## Session Management: Stay for Short Iterations, Restart for Long Tasks
 
-If the AI outputs a flawed payload, **do not** immediately nuke the chat window and start over. Doing so destroys the highly valuable Context Buffer the session has accumulated.
+When the output disappoints, should you nuke the chat window and start over? It depends — and this is the same rule as in the Context Engineering chapter:
 
-The elite methodology is to execute a Continuous Feedback Loop within the active session. Inject deterministic corrections:
-- *"The CSS grid layout is correct, but the padding is disproportionate on mobile viewports. Recalculate."*
-- *"The logic executes, but the O(N^2) time complexity is unacceptable. Refactor using a Hash Map."*
+**Short iterations stay in the same session.** "The layout is right but the padding is off on mobile." "It works, but the O(N^2) complexity is unacceptable — refactor with a hash map." This feedback depends on the current context. A continuous feedback loop inside the session converges on your intent; restarting throws the accumulated context away and makes you re-explain everything.
 
-This feedback loop is the literal definition of Agile Iteration. The AI's outputs will converge upon your exact architectural vision.
+**Start a new session when the task is done, the context is polluted, or the direction changes.** A feature finished and verified, a conversation piled with rejected approaches and stack traces, or a switch to unrelated work: the old history only interferes. Restart.
+
+Before restarting, do one thing: **write the conclusions into files.** Settled decisions, acceptance criteria, and lessons learned go into the project rules or spec files. The new session recovers state from files — not from your memory, and not from pasting the entire old conversation.
+
+## Where Prompting Now Centers: Acceptance Criteria, Not Incantations
+
+One more shift from the last two years deserves its own note: the center of gravity in prompting has moved from "how do I phrase this so it obeys" to "how do I define done."
+
+Three things matter more than wording. First, **acceptance criteria**: what counts as finished, ideally decidable by a command or an observable result. Second, **spec files**: for anything beyond a small task, write requirements and constraints into a file (see spec-driven development in the Planning chapter) and let the prompt point at the file instead of re-typing the background every time. Third, the **effort / thinking level**: current models generally expose an effort dial — low for simple tasks to save money and time, high for hard problems. Turning that dial usually beats writing "please think carefully" in the prompt.
 
 ## Activating "Diagnostic Mode"
 
