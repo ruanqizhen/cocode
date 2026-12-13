@@ -92,7 +92,7 @@ MAX_LOOPS = 10
 ```python
 API_KEY  = os.environ["DEEPSEEK_API_KEY"]    # 缺失时 KeyError，立即终止并提示
 BASE_URL = os.environ.get("DEEPSEEK_BASE_URL", "https://api.deepseek.com")
-MODEL    = os.environ.get("DEEPSEEK_MODEL",   "deepseek-chat")
+MODEL    = os.environ.get("DEEPSEEK_MODEL",   "deepseek-flash")
 ```
  
 ---
@@ -301,7 +301,7 @@ win_agent.py — Windows AI 系统命令助手
 环境变量:
     DEEPSEEK_API_KEY  （必需）
     DEEPSEEK_BASE_URL （可选，默认 https://api.deepseek.com）
-    DEEPSEEK_MODEL    （可选，默认 deepseek-chat）
+    DEEPSEEK_MODEL    （可选，默认 deepseek-flash；旧 ID deepseek-chat/deepseek-reasoner 已于 2026-07-24 退役）
 """
 ```
  
