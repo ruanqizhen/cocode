@@ -1,57 +1,65 @@
-# Claude Code and Google Antigravity
+# Claude Code, Codex, and Google Antigravity
 
 > "Be formless, shapeless, like water." — Bruce Lee
 
-In the previous chapter, we conducted a systematic review of the six major archetypes of AI programming tools. If that was a top-down survey of the current software weaponry spectrum, this chapter zeroes in on the two apex predators representing the most extreme, opposing philosophical evolutions within that spectrum. We will subject them to a comprehensive dissection and head-to-head comparison.
+In the previous chapter, we surveyed the major forms AI programming tools take. If that was a top-down map of the arsenal, this chapter picks three of its most representative tools and looks at how each one thinks and fights. Tool shapes and pricing change fast; this chapter was verified in 2026-12, and current features and plans are whatever the vendors' official sites say.
 
 They are:
 
-* **Claude Code**: A solitary, surgical blade of an agent. It operates under the belief that "the terminal is everything," pushing the Unix pipeline philosophy to its absolute limit. During the writing of this book, Claude Code was arguably the most potent AI programming tool on the market, bar none, serving as the author's primary daily driver for professional workloads.
-* **Google Antigravity**: A sprawling, cross-generational agent mothership. It embraces the philosophy of "multi-agent collaboration with maximal visual affordances." Because the author holds a Google Pro subscription, Antigravity currently serves as the most cost-effective option, making it the author's primary AI driver for personal projects.
+* **Claude Code**: Anthropic's coding agent. It started in the terminal and now spans terminal, IDE, desktop app, and web, all sharing one engine. It is the author's primary tool at work.
+* **Codex**: OpenAI's coding agent, likewise spanning CLI, desktop, IDE, and cloud, and included in ChatGPT subscriptions.
+* **Google Antigravity**: Google's multi-agent development platform, iterated to its 2.0 form in 2026 (desktop app + CLI + IDE extension + SDK). Since the author already pays for a Google subscription, it is one of his main tools at home.
 
-These two platforms represent the highest technological crystallization of Anthropic and Google in the domain of software engineering. More importantly, they unveil two radically different evolutionary paradigms for the future of human-machine pair programming. This chapter will plunge you deep into their core architectures. Finally, we will provide a practical, hacker-style guide on how to hijack Claude Code's world-class automated Harness and forcefully power it with the ultra-low-cost DeepSeek model.
+What the three share: each comes from a model vendor, with model and harness tuned together. Where they differ is which surface human–machine collaboration lives on, and how the agent goes about its work. At the end of the chapter there's also a practical guide to running Claude Code on DeepSeek models — proof that body and brain can be separated.
+
 
 ## Claude Code
 
 ### Product Positioning
 
-Claude Code is a terminal-native AI programming agent (CLI Agent) officially developed by Anthropic. It aggressively rejects any compromise with traditional GUI editors: it isn't a bloated, standalone IDE, nor is it an intrusive sidebar plugin. It is simply a digital hacker avatar lying dormant in your command line, waiting to be invoked.
+Claude Code is Anthropic's official AI programming agent. It started life as a terminal-native tool — lying dormant in your shell, waiting to be invoked — but by late 2026 it is no longer terminal-only: terminal, VS Code / JetBrains and other IDEs, desktop app, and web are multiple surfaces over the same engine and configuration. Work on whichever surface suits you; project rules, skills, and subagents don't need maintaining twice.
 
-Its core design philosophy is ruthlessly pure: *"Meet developers where they already live, using the tools they already love."* It plugs directly into the highest execution privileges of your local system environment. Just like a human engineer, it integrates seamlessly with your underlying bash scripts, Git workflows, and CI/CD pipelines.
+Its core philosophy hasn't changed: *"Meet developers where they already live, using the tools they already love."* It works directly inside your local project, integrating with your scripts, Git workflows, and CI/CD pipelines like a human engineer would.
 
 ### Core Engineering Capabilities
 
-| Core Capability | Practical Operational Performance |
+| Core Capability | What It Looks Like in Practice |
 | --- | --- |
-| **Fully Automated Build Execution** | Throw it a natural language objective; it will autonomously plan the architecture, write the code, troubleshoot local syntax errors, and iterate until the build passes. |
-| **Self-Healing Debugging** | Paste a terminal stack trace or assign a specific bug. It will traverse the codebase, locate the root cause, and implement a surgical fix on the spot. |
-| **Omniscient Codebase Navigation** | Maintains precise awareness of global project dependencies and AST structures. It easily answers macro questions like, *"Where is this deprecated interface implicitly called across the entire repo?"* |
-| **Grunt Work Automation** | Capable of batch-fixing hundreds of Linting errors, autonomously untangling massive Git merge conflicts, and automatically distilling coherent release logs. |
-| **MCP Cross-Boundary Integration** | Leveraging the Model Context Protocol (MCP), it can break out of its local sandbox to read Google Drive docs, ingest Figma blueprints, or push task updates directly to Slack and Jira. |
+| Fully automated builds | Give it a natural-language goal; it plans, writes code, hunts local syntax errors, and iterates until things run. |
+| Self-healing debugging | Paste a stack trace or assign a bug; it traverses the codebase, finds the root cause, and fixes it in place. |
+| Codebase navigation | Maintains a sense of global project structure; answers macro questions like "where is this deprecated interface implicitly called?" |
+| Grunt-work automation | Batch-fixing lint errors, resolving Git merge conflicts, distilling release notes. |
+| MCP integration | Via the Model Context Protocol, it can connect to external tools and data sources, bringing document reading and ticket wrangling into the workflow. |
+| Subagents and multi-agent orchestration | Spawn subagents to split work, or use agent teams and dynamic workflows to orchestrate dozens of agents in parallel; background sessions can be parked, resumed, and inspected. |
+| Extensibility | Hooks (deterministic checks at key points), skills (reusable workflow packages), plugins (skills, subagents, commands, hooks, and MCP config bundled for install). |
+| Safety and rollback | Sandbox and permission modes (including auto mode) control what it may touch; checkpoint / rewind rolls changes back to an earlier state. |
 
-### The Interaction Paradigm
+### Installation and Interaction
 
-By shedding the constraints of graphical interfaces, Claude Code unlocks highly fluid interaction models natively within the terminal:
-
-#### Interactive Terminal Sandbox
-
-:::tip Prerequisite: Node.js
-Claude Code is built on Node.js, meaning a local Node environment is required to execute it. If you aren't familiar with Node.js, please read the [Node.js](nodejs) chapter first before continuing.
-:::
+The official recommendation is the native install — no Node.js prerequisite, and it auto-updates (verified 2026-12):
 
 ```bash
-# Official recommended (preferred)
+# macOS / Linux / WSL
 curl -fsSL https://claude.ai/install.sh | bash
+```
 
-# Or via npm (alternative, requires Node.js 18+)
-npm install -g @anthropic-ai/claude-code
+```powershell
+# Windows PowerShell
+irm https://claude.ai/install.ps1 | iex
+```
 
-# Awaken the agent directly inside your project root
+Package managers such as Homebrew / WinGet also work. The npm global install (`npm install -g @anthropic-ai/claude-code`) is still available but is the fallback route, and it does require Node.js first (version requirements per official docs). If Node.js and npm are unfamiliar, the appendix chapter [Node.js and npm](nodejs) explains the ecosystem — but note that it's background reading, not a prerequisite for using Claude Code.
+
+Once installed, wake it up in your project root:
+
+```bash
 cd my-backend-project
 claude
 ```
 
-Executing this drops you into a proprietary, persistent dialogue sandbox where you can issue radical system refactoring commands directly to the agent.
+#### Interactive Mode
+
+The terminal drops you into a dialogue interface where you can issue refactoring commands directly. The IDE, desktop, and web surfaces are different shells over the same engine: handy when you want to watch edits land in your editor, or park a long task in a background session and come back to check, resume, or stop it later, instead of babysitting one terminal window.
 
 #### Non-Interactive Script Execution
 
@@ -61,7 +69,7 @@ claude -p "Perform a deep-dive analysis on the project's permission verification
 
 #### Pipe Mode (The Unix Way)
 
-This is the feature that makes veteran UNIX hackers rejoice. Claude Code can be seamlessly chained into standard Linux pipelines to filter, distill, and react to dynamic context in real-time:
+This is the feature that makes veteran UNIX hackers rejoice. Claude Code can be chained into standard Linux pipelines to filter, distill, and react to dynamic context in real time:
 
 ```bash
 # Analyze recent log snapshot (Note: tail -f never ends and would hang -p mode; use tail -n instead)
@@ -73,68 +81,58 @@ cat crash-error.log | claude -p "Analyze the root cause of these crashes; verify
 
 > **⚠️ Warning:** `claude -p` reads stdin until EOF; `tail -f` never terminates and will cause the command to hang indefinitely. For streaming monitoring, use `tail -n` truncation or sample periodically with a script.
 
-### Under the Hood: Proprietary "Black Tech" Mechanisms
+### Key Mechanisms
 
-1. **`CLAUDE.md` (The Digital Onboarding Guide)**: This file acts as the absolute anchor for Claude Code's context engineering. By maintaining this markdown file in your project root, you establish your repository's quirky rules, build commands, and strict red lines. It acts as an onboarding document for a newly hired senior engineer; Claude Code ingests and adheres to these rules before taking any action.
-2. **Extended Thinking (The Reasoning Chain)**: When confronting bizarre architectural deadlocks, Claude Code engages deep reasoning mode. You can watch its "internal monologue" unfold live in the terminal—dense, high-purity technical self-reflection stripped of conversational fluff.
-3. **Auto-Compact (Dynamic Context Pruning)**: During marathon terminal sessions, your context window will eventually hit 95% capacity. When this happens, the tool's underlying harness instantly triggers a lightweight background model. This model compresses and summarizes the core intent of earlier dialogue and expired log data, aggressively pruning the active token footprint back down to a safe operational range.
-4. **Sandbox Defense Lines**: Built on platform-native isolation mechanisms (macOS uses Seatbelt / sandbox-exec, Linux uses Namespace / cgroups, Windows uses ACL access control) with permission confirmation and fence isolation for dangerous commands, highly sensitive files, and environment variables, supporting configurable network access policies to strictly prevent the LLM from generating destructive privilege escalation attacks.
+1. **`CLAUDE.md` and `AGENTS.md` (the digital onboarding guide)**: Keep a rules file in your project root — the project's quirky conventions, build commands, hard red lines — and Claude Code reads it before acting. The cross-tool standard file is `AGENTS.md`: if a project has no `CLAUDE.md`, Claude Code reads `AGENTS.md` directly; if both exist, it reads only `CLAUDE.md` by default, and you can pull the shared rules in with `@AGENTS.md` inside `CLAUDE.md` instead of maintaining two copies.
+2. **Thinking and reasoning effort**: On hard problems the model reasons internally before acting, and the depth is adjustable. Low effort for simple tasks saves money and time; save high effort for hard ones. This matters far more than temperature (see the API chapter).
+3. **Auto-compact (context compression)**: As a session grows toward the context limit, the harness compresses earlier conversation into a summary to control active token usage. Compression inevitably loses detail, so important conclusions belong in files, not in the hope that it remembers everything.
+4. **Hooks, skills, and plugins**: Rules written in a prompt are merely advice the model may ignore; hooks insert deterministic checks around tool calls and actually block what must be blocked. Skills package reusable workflows; plugins bundle skills, subagents, commands, hooks, and MCP configuration into one installable unit.
+5. **Subagents, teams, and background sessions**: Subagents split off subtasks, agent teams and dynamic workflows orchestrate larger parallel efforts, and background sessions let long tasks run detached from your terminal. More parallelism means a bigger bill and a bigger review burden — decide your budget and acceptance criteria first.
+6. **Sandbox, permission modes, and rollback**: The sandbox and permission modes (including auto mode) decide which commands it may run, which files it may touch, and whether it may reach the network; checkpoint / rewind rolls changes back. The wider you open permissions, the more carefully sandbox and rollback need configuring.
 
 ### Usage Costs
 
 Claude Code operates on a commercial subscription model with several tiers at different price points (exact prices change often—check the official site). The top tier is generally sufficient for a professional developer's regular-strength daily workloads. However, for extreme edge cases—like forcing the agent into massive, multi-round iterative debugging loops—even this tier can be exhausted. In short: Claude Code is spectacularly capable, but undeniably expensive.
 
+## Codex
+
+Codex is OpenAI's coding agent, in the same class as Claude Code: a model vendor building its own agent, model and harness tuned together. It spans CLI, desktop app, IDE, and cloud surfaces, and is included in ChatGPT subscriptions (verified 2026-12).
+
+Side by side, the meaningful differences are not "who is smarter" — model tiers reshuffle every quarter — but these three things:
+
+| | Claude Code | Codex | Google Antigravity |
+| --- | --- | --- | --- |
+| Vendor | Anthropic | OpenAI | Google |
+| Main surfaces | Terminal-born, extended to IDE / desktop / web | CLI / desktop / IDE / cloud | Platform form: desktop app + CLI + IDE extension + SDK |
+| Billing | Its own subscription tiers | Included in ChatGPT subscriptions | Inside Google's subscription system |
+| Style | Works inside your existing environment | Same, with cloud tasks as one wing | Emphasizes multi-agent scheduling and task management |
+
+Features, quotas, and prices change quickly, so no itemized list here — official sites are authoritative. A plain selection rule: whichever subscription you already pay for, learn that vendor's agent properly first. If you truly want a head-to-head, run a few real tasks from your own project through each and compare quality, time, and bill — not keynote slides.
+
 ## Google Antigravity
 
 ### Product Positioning
 
-If Claude Code is a solitary, elite assassin thriving in hand-to-hand combat, then Google Antigravity is a hovering aircraft carrier, orchestrating legions of specialized foot soldiers in a coordinated war.
+If Claude Code is a duelist, Google Antigravity aspires to be the aircraft carrier commanding many agents at once.
 
-Antigravity is Google's flagship IDE for the impending era of fully automated development. While heavily modified from the open-source VS Code foundation, it completely obliterates the traditional IDE philosophy. It heralds the death of the "Human writes code; AI suggests in the sidebar" era, officially ushering in the age where "The Human acts as the Architectural Manager, dispatching Multi-Agents for massive collaborative development."
+It began in IDE form and by 2026 had iterated into a 2.0 platform: desktop app, CLI, IDE extension, and SDK side by side (verified 2026-12). Google's other agent lines have been folding into it: the consumer Gemini CLI shut down on 2026-06-18 and moved to the Antigravity CLI; Jules, the earlier cloud coding agent, went read-only and shuts down on 2026-12-31, with Antigravity as its successor. On Google's side, there is now one front door.
 
-### The Core Visual Paradigm
+Its core proposition: humans graduate from "writing code line by line while AI suggests from a sidebar" to "acting as architect, scheduling multiple agents in parallel." Several agents can advance different tasks at once — one fixing frontend styling, one changing a backend contract, one writing unit tests — while the human sets goals, reviews output, and approves merges.
 
-Upon launching Antigravity, you are immediately confronted with its defining UI paradigm—a rigid, bilateral division of the engineering workflow:
+### Which Surface for Which Layer of Work
 
-```text
-┌───────────────────────────────────────┬───────────────────────────────────────┐
-│                                       │                                       │
-│          Agent Manager                │               Editor                  │
-│      (The Task Control Center)        │        (The Standard VS Code)         │
-│                                       │                                       │
-│  [Agent 1: Patching SQL Injection]    │  * 100% Native VS Code Ecosystem      │
-│  [Agent 2: Writing User Unit Tests]   │  * Retains all keybindings & plugins  │
-│  [Agent 3: Refactoring Frontend UI]   │  * Intuitively review Agent Code Diff │
-│                                       │                                       │
-└───────────────────────────────────────┴───────────────────────────────────────┘
-```
+* **Desktop app**: The task-management home base; watch several agents' progress and review the plans, diffs, and verification results they hand back.
+* **CLI**: One-off terminal tasks and scripted calls; it inherits the old consumer Gemini CLI's role.
+* **IDE extension**: Back in the editor for fine-grained local adjustments.
+* **SDK**: Embed its agent capabilities into your own programs.
 
-- **Agent Manager (Task Control Center)**: Here, you assume the role of Senior Technical Director. You issue macro-level *Missions*. The system autonomously breaks these down and incubates multiple parallel sub-agents. You can monitor the live lifecycle, logical reasoning, and current bottlenecks of every individual agent in real-time.
-- **Editor (Standard Editor)**: The right pane preserves the VS Code environment you already know (your plugins, themes, and muscle memory). Operating from a managerial perspective, you primarily use inline commands (`Cmd+I`) to perform micro-adjustments or meticulously review and approve the massive code diffs submitted by your agents.
+Interface details iterate quickly, and this book deliberately doesn't catalog buttons and shortcuts — that is exactly what expired fastest in the previous edition. Use the official docs and in-app guidance. What doesn't change is the working pattern: goals go to the agents, output comes back as reviewable artifacts (plans, diffs, test results), and the human decides.
 
-### Killer Features of the Agent Mothership
+### Choosing Between It and Claude Code
 
-#### Massive Multi-Agent Concurrency
+Neither replaces the other. Claude Code's strength is working flush against your existing terminal, scripts, and Git pipeline — deep single-agent work. Antigravity's strength is platform-style multi-agent scheduling, plus a cost structure tied to Google subscriptions. The author uses Claude Code at work and Antigravity at home purely out of subscription and habit; that is not a selection verdict.
 
-This is the generational leap that destroys traditional chat tools. In standard sidebar AI, you must wait sequentially for the AI to finish typing out an interface before you can issue your next instruction. 
-In Antigravity, you simply click "Create New Agent" multiple times. You assign Task A to fix CSS alignment, Task B to update the backend database contracts, and Task C to write the integration tests. These agents execute concurrently in completely isolated virtual context sandboxes, compounding your productivity exponentially.
 
-#### The "Artifacts" System & Proof of Work
-
-Antigravity understands that a human director cannot possibly read tens of thousands of lines of an agent's raw dialogue logs. Therefore, it enforces a strict rule: as agents work, they must compile highly visual "Artifacts" to serve as succinct Proof of Work reports:
-
-| Artifact Type | Engineering Purpose |
-| --- | --- |
-| **Task Lists** | Structured, checklist-style breakdowns the agent generates before starting work. |
-| **Implementation Plans** | Macro architectural blueprints detailing proposed changes before execution. |
-| **Walkthroughs** | Post-completion summaries distilling technical changes and test validations. |
-| **Screenshots / Video** | The ultimate lifesaver for frontend devs. The agent automatically captures before-and-after UI screenshots and records headless browser sessions interacting with the DOM, empirically proving to the human manager: *"Look, the UI didn't break."* |
-
-Crucially, you can highlight text directly inside these artifacts to leave human feedback, exactly like reviewing a Google Doc. Upon receiving feedback, the agent instantly triggers a new cycle of self-healing iterations.
-
-#### Built-in Chrome Browser Agent
-
-Antigravity is deeply integrated with Google's native Chrome engine. Once an agent finishes writing a frontend component, it can autonomously spin up a headless browser, physically click buttons, fill out forms, and verify logic in a live DOM environment. It isn't just an "Agent that writes code"; it is a "QA Agent that executes comprehensive E2E UI testing."
 
 ## Hijacking Claude Code: Running on the DeepSeek Engine
 
