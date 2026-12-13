@@ -14,7 +14,7 @@ And the first thing such an efficient, sustainable workflow must solve is planni
 
 That blind "blind-box development" is bound to fail. You are asking the AI to handle "business-logic understanding", "architecture design", "data-model choice", and "concrete coding" all within the span of one sentence. Once its attention is diluted and polluted, all it can give back is broken, incoherent code.
 
-How do you know which file to feed with `@Files` in the current flow? How does the model know when to call the terminal to run tests?
+How do you know which file to feed it in the current flow? How does the model know when to call the terminal to run tests?
 
 The answer: before the AI writes even one line of code, you must constrain its path with a clear strategic map. This chapter introduces the core methodology of modern AI programming — the SPET methodology (Spec – Plan – Execute – Test). It is the watershed between ordinary coders and "AI architects", and the link that connects the "context infrastructure" from earlier chapters to real production.
 
@@ -68,11 +68,11 @@ If the payload is too massive, the AI suffers from Context Exhaustion and Attent
 
 Calibrating the exact geometric scale of a task is the prerequisite for stabilizing an LLM's output.
 
-### 1. The 40% Context Threshold
+### 1. Task Size and Context Water Level (an Empirical Heuristic)
 
-Elite Agent teams operating Claude Code have empirically proven a critical law: **The cognitive payload and conversational history required to execute an atomic task must never exceed the first 40% of a single Session's Context Window.**
+A "40% context rule" circulates in the community: an atomic task should ideally finish within the first 40% of a session's context window. To be clear: **this is an empirical heuristic, not a measured law.** No published study shows quality falling off a cliff at a specific percentage, and decay curves differ by model and task.
 
-This is a mathematical reality. As context depth crosses the 40% threshold, the LLM's adherence to the earliest injected instructions (e.g., the System Prompt, or your global Architectural rules) degrades exponentially. The probability of the model hallucinating APIs or writing non-compliant syntax skyrockets.
+The underlying point is sound: the longer and messier the session, the more the model drifts from the instructions at the start (system prompt, architecture rules), and the more rejected approaches pollute its reasoning. Treat 40% as a reminder water level: if a task is half done and the context is already piled high, consider splitting the task, compacting the history, or writing conclusions to a file and starting fresh. Do not treat the number as a KPI, and never cut necessary context to hit it.
 
 A task engineered perfectly into the "Sweet Spot" must satisfy these three axioms:
 1. **The Single-Sentence Axiom:** The objective can be articulated in a single, unambiguous declarative string.
@@ -86,7 +86,7 @@ graph TD
     A --> D("Macro-Task: > 2 hrs")
     
     B --> B1["Overhead > Velocity<br/>(Severe Context Fragmentation)"]
-    C --> C1["Optimal 40% Context<br/>(High Cohesion / Absolute Verification)"]
+    C --> C1["Moderate context level<br/>(Stable output / Clear completion signal)"]
     D --> D1["Context Exhaustion<br/>(Severe Attention Drift & Hallucination)"]
 
     style B fill:#fee2e2,stroke:#ef4444,stroke-width:2px
@@ -160,11 +160,43 @@ graph TD
 ```
 *Figure: The Execution Matrix. Node T1 mutates the database; it blocks the entire pipeline. Nodes T2a/b/c possess zero file overlap and execute in parallel. Node T3 is the integration convergence point.*
 
+## Spec-Driven Development: SPET, Written Down as Files
+
+SPET is the method; by 2026 it also has a productized form called **spec-driven development**. Representative tools include GitHub's Spec Kit, AWS's Kiro, and OpenSpec, which targets existing codebases (verified 2026-12). Names and commands differ; the skeleton is strikingly consistent:
+
+```text
+constitution -> specify -> plan -> tasks -> implement -> verify
+```
+
+- **constitution**: the project's standing rules — stack, architecture boundaries, testing requirements, security red lines. This is the project constitution from earlier chapters, now formally adopted by the tools.
+- **specify**: what this change does and does not do, written as a functional spec rather than a chat log. Kiro splits it into `requirements.md`, `design.md`, and `tasks.md`; same idea.
+- **plan / tasks**: the spec decomposed into tasks with dependencies and verification steps.
+- **implement / verify**: build task by task, then check each acceptance criterion explicitly instead of declaring "feels done."
+
+Compared with instructions typed into a chat box, the essential change is that **requirements, plans, and acceptance criteria become reviewable, version-controlled files**. You review documents that can be diffed and rolled back, and that the next session — or the next agent — can pick up.
+
+### Writing Acceptance Criteria
+
+A spec is only as good as its acceptance criteria: can each one be judged objectively? Two common forms:
+
+- **EARS sentences** (used by Kiro): fixed sentence patterns, e.g. "When a user submits an empty password, the system shall reject the login and report that the password must not be empty"; "The system shall always store passwords hashed and never in plaintext." Constrained phrasing, but every line converts directly into a test.
+- **Given-When-Then**: precondition, action, expected result. E.g. "Given a logged-in user, When they delete a cart item that is not theirs, Then the system returns 404 and deletes nothing."
+
+Both pin down actor, condition, and outcome, leaving no room for "should be fine." If you cannot write the acceptance criteria, the requirement itself is not thought through yet — which is exactly what should surface before code is written.
+
+### The Cost and Limits of Specs
+
+Specs are not free: writing them takes time, changing requirements means maintaining them, and a spec that disagrees with the code misleads worse than no spec at all. So:
+
+- **Small tasks do not need a spec.** A copy change, a well-understood bug fix, a one-off script: a direct instruction plus verification is enough. Full spec ceremony there is waste.
+- **Cross-file, multi-step, hand-off tasks earn their spec** — especially work an agent will push forward in the background or across sessions, where the spec file is its only memory and contract.
+- **Maintain the spec with the code.** When implementation reveals the spec was wrong, fix the spec first, then the code; commit them together. If you cannot sustain that, write shorter specs.
+
 ## Tasks API: Native Engineering Task Tracking
 
-In 2026, frontier tools represented by Claude Code v2.1+ introduced a native **Tasks API**. It allows the task list to be managed as standalone files with explicit acceptance criteria and automatically detects dependencies. The dependency metadata uses an array format like `blockedBy: ["task-id-3"]` (array of task IDs, not free-form descriptions).
+Frontier tools represented by Claude Code include native task tracking (Tasks). The task list is managed as standalone files with explicit acceptance criteria, and dependencies are detected automatically. Dependency metadata uses an array format like `blockedBy: ["task-id-3"]` (array of task IDs, not free-form descriptions).
 
-The standard workflow for cross-session tracking with Tasks API in Claude Code (Tasks is an experimental/preview feature, API may change — always refer to the latest official docs):
+A workflow for cross-session tracking with Claude Code task lists follows (exact commands and file locations change between versions — always refer to the latest official docs):
 
 ```bash
 # 1. Create a structured task list (inside Claude Code interactive session)
@@ -189,7 +221,7 @@ claude --task-list email-digest-2026-06 -p "Continue with the next unblocked unf
 
 ## Core Template Standardization
 
-To prevent human ambiguity from corrupting the AI's logic engine, you must utilize highly structured Markdown schemas. These templates are optimized to interface flawlessly with the RAG (Retrieval-Augmented Generation) systems embedded in IDEs like Cursor and Claude Code.
+To prevent human ambiguity from corrupting the AI's logic engine, you must utilize highly structured Markdown schemas. These templates are written so that any AI programming tool can read them without ambiguity.
 
 ### 📋 The Specification (Spec) Schema
 
@@ -229,7 +261,7 @@ To prevent human ambiguity from corrupting the AI's logic engine, you must utili
 
 - [ ] Wave 2: [Business Logic Execution]
   - [ ] Node 2.1: [Implement User Authentication Service]
-    - Dependencies: `@schema.prisma`
+    - Dependencies: `src/models/schema.prisma`
     - Constraints: [LETHAL: Do NOT mutate any routing layers in this step. Isolate logic to the service class.]
 ```
 
@@ -270,9 +302,9 @@ Architect a high-performance web editor supporting real-time Markdown rendering 
 
 We now command the AI to generate the technical matrix. **Code generation is strictly disabled.**
 
-* In Cursor: switch to `Architect` mode in Composer, feed in the Spec above and give the order.
+* In an editor-style tool (e.g. Grok Build, formerly Cursor): use its planning mode, feed in the Spec above, and let it produce a plan only — no code changes.
 * In Claude Code: type in the terminal: `claude "Read the spec carefully. You are in Plan mode now; mutating any business code is forbidden. Design a 12-step implementation plan for me."`
-* In Google Antigravity: pin the Spec file in the global Pin area and wake the planner.
+* In Google Antigravity: put the Spec file in the workspace and let a planning agent produce the plan and task breakdown for review before execution.
 
 The Agent computes the constraints and outputs a highly rigorous topology:
 
@@ -326,7 +358,7 @@ In this scenario, **never** command the AI to "fix the bug" within the same poll
 Enforce the "Zero-State Reboot" doctrine:
 
 1. **Physical Eradication:** Instantly execute `git reset --hard HEAD` in your terminal. This violently purges the corrupted code from the file system, reverting the repository to the pristine, verified state of Node 8.
-2. **Contextual Reboot & Precision Injection:** Terminate the polluted chat session. Initialize a clean session. Utilize targeted context injection (e.g., explicitly `@dbController.ts` in Cursor) and issue a hyper-specific corrective payload:
+2. **Contextual Reboot & Precision Injection:** Terminate the polluted chat session. Initialize a clean session. Feed it the relevant files explicitly (or let it search and locate them), and issue a hyper-specific corrective payload:
 > *"Agent, during the execution of Node 9, your IndexedDB implementation triggered a fatal main-thread deadlock under high-frequency key-presses because the DB cursor was not correctly released. I have executed a hard `git reset` to rollback the repository. Analyze your previous failure. Patch the cursor-release logic in your Node 9 architecture, and generate the corrected implementation."*
 
 Because the AI is unburdened by a polluted chat history, and explicitly warned of the exact concurrency vector, it instantly recognizes the missing `.close()` transaction block. It outputs a flawless, deadlock-free implementation.

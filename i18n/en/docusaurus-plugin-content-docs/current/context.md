@@ -6,7 +6,19 @@ In the previous chapter, we arrived at a fundamental consensus: the decisive fac
 
 In the AI era, this discipline is known as **Context Engineering**.
 
-If you've ever tried to write complex code using a standard web-based AI chat interface, you've likely spent half an hour meticulously polishing a massive Prompt, expecting the AI to generate flawless architecture. But if your project possesses even a modicum of complexity, this attempt almost always ends in failure. This isn't because the underlying model is unintelligent; the root cause of 90% of AI programming failures is the scarce, ambiguous, or overly noisy context fed into it. The determining factor for whether an AI can generate production-grade code is no longer the word-smithing of "Prompt Engineering," but the infrastructure of "Context Engineering."
+If you've ever tried to write complex code using a standard web-based AI chat interface, you've likely spent half an hour meticulously polishing a massive Prompt, expecting the AI to generate flawless architecture. But if your project possesses even a modicum of complexity, this attempt almost always ends in failure. This is usually not because the model is unintelligent, but because the context fed into it is scarce, ambiguous, or noisy — it does not know what your project looks like, so it guesses from the average of its training data. The determining factor for whether an AI can generate production-grade code is no longer the word-smithing of "Prompt Engineering," but the infrastructure of "Context Engineering."
+
+## The Window Got Big. Why Still Manage It?
+
+One premise has changed: by late 2026, million-token (1M) context windows are standard across flagship and mainstream models, no longer any one vendor's exclusive selling point (verified 2026-12). Window size is no longer the main constraint.
+
+But fitting everything in is not the same as dumping the whole repository into the window:
+
+1. **Fitting is not seeing.** The longer the context, the less reliably the model recalls information from the middle — the context rot discussed below. More irrelevant files means more chances for key instructions to get buried.
+2. **Fitting is not free.** Every turn pays for the context again. Caching discounts the repeated part, but only when the prefix stays stable; stuffing in files and reshuffling order breaks the cache, and cost and latency both rise noticeably.
+3. **Fitting is not remembering.** When the session ends, the window is gone. Conclusions worth keeping — architecture decisions, hard-won lessons, acceptance criteria — belong in files (rules files, memory files, spec files), not in one long conversation.
+
+So the center of gravity in context engineering has moved from "how do I fit it in" to "what should the model see this turn, what should it not see, and what is worth writing down permanently."
 
 ## What is Context Engineering?
 
@@ -39,29 +51,30 @@ To eradicate the inefficiency of "manual feeding," AI programming tools fulfill 
 
 ## Anatomizing the Context Mechanisms of Three Major Tools
 
-When deployed against the exact same software project, the underlying context collection and assembly philosophies of three representative tools—Cursor, Claude Code, and Google Antigravity—differ wildly. You must understand their respective ingestion mechanisms to feed them effectively:
+Against the same project, different kinds of tools assemble context very differently. Three representative examples follow (product shapes verified 2026-12; interfaces change fast, so this is about mechanisms, not where the buttons are):
 
-### 1. Cursor: "Targeted Feeding & Local RAG" via GUI
+### 1. Grok Build (formerly Cursor): Targeted Feeding & Index Retrieval in the Editor
 
-Cursor embodies the classic "AI-native IDE" philosophy. It relies heavily on explicit human visual guidance combined with local vector indexing:
+This tool was called Cursor until it was renamed Grok Build on 2026-11-30. It represents the classic "AI-native editor" school: context assembly leans on human visual guidance plus a codebase index.
 
-* **`@Files` (Surgical Targeting):** Directly reads the full text of explicitly specified files, injecting them at the very top of the Prompt with supreme priority. This method is highly token-efficient and boasts maximum relevance, making it the primary weapon for high-frequency, localized refactoring.
-* **`@Codebase` (Semantic Search):** Utilizes local vector embeddings to execute Retrieval-Augmented Generation (RAG). It automatically fuzzy-matches and extracts the code snippets most semantically relevant to your current prompt.
-* **The Philosophy:** Cursor is highly intuitive. It is primarily driven by the human developer manually defining information boundaries using the `@` symbol in the UI, supplemented by lightweight, background RAG to catch any blind spots.
+* **Explicit file references:** The developer names the files to include. Highest relevance, most token-efficient — the first choice for high-frequency refactoring.
+* **Index retrieval:** The tool indexes the codebase in the background and pulls in snippets that look semantically related to the current question, covering what the human forgot.
+* **The philosophy:** The human draws the information boundary in the UI — intuitive and controllable. The cost: you must already know which files matter, and retrieved snippets can be plausible-looking but wrong, so a human still has to check.
 
-### 2. Claude Code: "Tool-Driven Autonomy" via CLI
+### 2. Claude Code: Tool-Driven Exploration
 
-As a rogue Agent operating entirely within the terminal, Claude Code eschews fancy UI panels altogether. It delegates the power of context collection almost entirely to the underlying LLM:
+Claude Code started in the terminal and now also ships as a desktop app, IDE integrations, and a web surface, but its context philosophy is unchanged: context collection is delegated almost entirely to the model.
 
-* **On-Demand Perception:** When you issue a task, Claude Code refuses to execute a blind, full-repo RAG dump. Instead, it utilizes its suite of integrated tools—like `Grep`, `Glob`, `Read`, and `Agent`—to actively scavenge through your local filesystem like a veteran UNIX hacker, autonomously deciding which files to ingest into its active context window.
-* **The Philosophy:** Humans are relieved of the burden of `@`-tagging files. You simply declare the macro-objective, and the Agent autonomously "scouts" the terminal to assemble its own context.
+* **On-demand perception:** Given a task, it does not dump the whole repo into the window. It uses its tools — global search, file location, file reading, sub-agent exploration — to browse the codebase like a human engineer and decide what to read.
+* **The philosophy:** You state the goal and the boundaries; it scouts. The cost is that exploration itself burns tokens and time, and a vague goal can send it scouting in the wrong direction.
 
-### 3. Google Antigravity: "Omniscience & Native Indexing" via Ultra-Long Context
+### 3. Google Antigravity: A Platform for Multiple Agents
 
-As a massively concurrent IDE deeply tethered to the Gemini ecosystem, Antigravity flexes an extremely luxurious, brute-force approach to context:
+By version 2.0, Antigravity is no longer just an editor but a platform — desktop app, IDE, CLI, and SDK — and Google's consumer Gemini CLI and Jules have been folded in or retired (verified 2026-12). Its context philosophy is platform-shaped:
 
-* **Total Devouring:** Leveraging Gemini's native, multi-million Token context window, Antigravity defaults to keeping the entire project's core files, complete ASTs, and overarching documentation permanently resident in the model's KV (Key-Value) Cache.
-* **The Philosophy:** Because the window is so massive, aggressive code pruning is rarely necessary. To Antigravity, the entire repository is always "hot" context. Executing massive, cross-file architectural refactors does not require the human operator to meticulously define context boundaries.
+* **Workspace index plus long context:** Gemini's long window and the workspace index put far more of the project within reach, but that does not mean the whole project lives in the window. The index makes things findable; what actually enters the window is still decided by the task and the rules.
+* **Parallel agents:** Several agents can divide work in one workspace, so context design becomes "what does each agent see, and how do they hand off?"
+* **The philosophy:** Good for large cross-file tasks and parallel exploration. The cost is complexity: unclear task boundaries and handoff files let several agents go wrong together.
 
 ## Combat Simulation: Poor Context vs. Rich Context
 
@@ -107,9 +120,9 @@ We want the AI to strictly adhere to the project's existing `schema.prisma` (dat
 
 Here is how we elegantly construct a high-purity cognitive sandbox for the AI across the three major tools:
 
-#### Strategy 1: Precise GUI Targeting (Cursor)
+#### Strategy 1: Name the Files in an Editor-Style Tool
 
-The developer uses the Cursor Chat or Composer panel:
+The developer explicitly references the four files in the conversation (reference syntax varies by tool; check the official docs):
 
 > "Write the API handler for user registration. You must strictly reuse existing project modules, and you are forbidden from introducing new encryption dependencies:
 > * Database contract: `@schema.prisma`
@@ -125,11 +138,13 @@ Because Claude Code is a CLI Agent equipped with autonomous filesystem tools, yo
 > `claude "Write a user registration API handler. You must independently locate our database Schema, the login validation contracts, our proprietary encryption utility class, and the global error handler within the project. Strictly reuse them. Do not introduce any third-party encryption packages."`
 > *(The terminal will immediately begin flashing as Claude Code autonomously executes `grep` to hunt down keywords like `prisma` and `crypto`, reading the exact necessary files into its context window without any human drag-and-drop intervention.)*
 
-#### Strategy 3: "Global Pin" via Ultra-Long Context (Google Antigravity)
+#### Strategy 3: Workspace Index plus Rules in a Platform-Style Tool
 
-Within the Antigravity IDE, taking advantage of Gemini's absurd million-token cache, you don't even need to be surgical. You simply right-click the `src/utils/` and `prisma/` directories in your sidebar, pin them globally to the Context, and issue a high-level inline command:
+In a platform tool like Antigravity, you put project rules in the workspace rules file, let the index locate the relevant modules, and issue a goal-level instruction:
 
-> "Based on our globally pinned system infrastructure, implement a user registration API handler. Ensure it integrates flawlessly with our existing architectural philosophy."
+> "Based on the project's existing infrastructure conventions, implement a user registration API handler. First locate the database schema, validation contract, encryption utility, and global error handler, and strictly reuse them so the result fits the existing architecture."
+
+Note that however big the window is, "locate first, strictly reuse" cannot be dropped: the index can find files, but "do not reinvent" is a rule, and window size does not enforce rules.
 
 Regardless of the tool workflow utilized, once the AI is saturated with precise, high-purity context, the resulting output will be industrial-grade code that achieves the "zero-modification, production-ready" standard:
 
@@ -178,16 +193,22 @@ In prolonged human-machine pair programming, there is a silent, lethal phenomeno
 
 ### Why Does Ultra-Long Context Trigger "Intelligence Degradation"?
 
-1. **Lost in the Middle:** Even if a model boasts a 1-million Token window, as the actual volume of injected text swells, the model's ability to recall specific information located in the *middle* of the context drops exponentially. Your crucial architectural instructions are easily drowned out by a sea of historical conversational noise.
+1. **Lost in the Middle:** Even with a million-token window, as the volume of injected text swells, the model's recall of information in the *middle* of the context degrades noticeably. Your crucial architectural instructions are easily drowned out by a sea of historical conversational noise.
 2. **Negative Memory Pollution:** During marathon debugging sessions, you and the AI will inevitably explore dead ends, write flawed code, and encounter massive stack traces before finally finding the right solution. These abandoned ideas and error logs remain permanently lodged in the session history, actively polluting the AI's current reasoning pathways.
 
-### 🛠️ The Golden Rule: The Art of the Hard Reset
+### 🛠️ Session Rules: Stay for Short Iterations, Restart for Long Tasks
 
-In daily, high-intensity development, the single most effective habit to combat Context Rot is this: **Do not age and die in a single session.** The millisecond you sense the AI misunderstanding instructions or slowing down its reasoning, immediately execute a hard reset and start a pristine session.
+Fighting context rot is neither "restart constantly" nor "live in one session forever." One rule covers both:
 
-* **In Cursor:** Ruthlessly press `Ctrl/Cmd + L` to start a new Chat (or `Ctrl/Cmd + K` for inline Chat). Open a fresh window, `@` tag the specific files you just finished modifying, and establish a clean baseline: *"This is the finalized code we just wrote. Based strictly on this state, let's implement the login interface."* — Note: `Ctrl/Cmd + N` in Cursor creates a new file, not a new chat.
-* **In Claude Code:** Type `/compact` directly into the terminal to force context compression and history summarization, or type `/clear` to wipe the conversation and start a clean session.
-* **In Google Antigravity:** Utilize the Tab isolation mechanics to incinerate the current virtual reasoning sandbox with a single click, then remount your core foundational context into a fresh environment.
+* **Short iterations stay in the same session.** Tweaking code just generated, fixing the error it just hit, trying layout variations — this feedback depends on the current context. Restarting throws it all away.
+* **Start a new session when the task is done, the context is polluted, or the direction changes.** A feature finished and verified, a conversation full of rejected approaches and stack traces, or a switch to unrelated work: restart without hesitation.
+* **Before restarting, write the conclusions into files.** Architecture decisions, verified findings, open questions go into rules, memory, or task files. The new session recovers state from files, not from your recollection.
+
+Every major tool offers compaction and session clearing; exact commands are in their official docs. Understand compaction's trade-off: it summarizes long history into a short version, saving window and money, but summaries lose detail — exact file paths, original error messages, and why an approach was rejected can all deform. Compaction suits "continue this task"; it does not suit "preserve long-term conclusions." Those go in files.
+
+Memory files and auto-memory (project preferences and conclusions the tool records itself) solve the cross-session problem: a new session does not have to meet your project from zero. But memory goes stale and can be wrong; periodically reading it and deleting outdated entries is the user's job.
+
+One more choice that is often confused: **tool search vs. repo map.** Letting the agent search and read on demand gets the freshest code at the cost of extra round trips. Pre-generating a repository map (directory structure plus core signatures) saves round trips but goes stale and only says where things are, not what they do. As a rule of thumb: small or fast-changing projects do fine with search-on-demand; large repos and cross-module tasks benefit from a map first, then targeted reading. It is a freshness-versus-round-trips trade-off, not a matter of faith.
 
 ## Implementation Guide: Building AI-Native Context Infrastructure
 
@@ -207,9 +228,9 @@ Maintain the following three standard, machine-readable Markdown documents at th
 
 Depending on your team's weapon of choice, configure the corresponding rule declaration files in your project root. **Crucially: Do not write vague, emotionally colored prose.** These must be concrete, conditional, and strictly verifiable operational instructions:
 
-* **Cursor (Modern):** Maintain modular rules under `.cursor/rules/*.mdc` (e.g., `.cursor/rules/architecture.mdc`, `.cursor/rules/testing.mdc`), each with frontmatter (`description`, `globs`) for scoped activation.
-* **Cursor (Legacy):** The older `.cursorrules` file at the project root still works but is considered **Legacy**; prefer migrating to `.cursor/rules/*.mdc`.
-* **Claude Code:** Maintain a `CLAUDE.md` at the project root for project-wide instructions (auto-injected into context), and use `.claude/settings.json` for permissions, hooks, and environment configuration.
+* **Cross-tool entry point:** `AGENTS.md` at the project root — build commands, how to run tests, directory conventions, red lines. Most mainstream tools read it.
+* **Claude Code:** Reads `CLAUDE.md`; when there is no `CLAUDE.md`, it also reads `AGENTS.md` (verified 2026-12). Subdirectories can carry their own rules files that override the parent.
+* **Tool-specific rule formats** vary by editor; check each vendor's docs. Legacy single-file rules such as the old `.cursorrules` are compatibility shims — do not write new rules into them.
 
 > 🟢 **Example of a Highly Executable Rule:**
 > *"When handling API interface errors, you are strictly forbidden from utilizing local `try-catch` blocks to swallow the error within the controller. You must explicitly throw an `AppError`, or delegate it to the global error interceptor via `next(error)`. Furthermore, anytime a core business logic file is mutated, you must autonomously execute `npm run test` to verify system stability."*
@@ -217,4 +238,4 @@ Depending on your team's weapon of choice, configure the corresponding rule decl
 ### Step 3: KV Cache-Optimized Prompt Design
 
 If you are architecting a bespoke Agent system for your team using raw LLM APIs, you must obsess over Key-Value (KV) Cache optimization. 
-Ensure that the prefix of your System Prompts remains absolutely static. Never inject highly volatile dynamic variables (such as live timestamps, random UUIDs, or shifting Session IDs) at the very beginning of the System Prompt. Doing so completely shatters the LLM's underlying KV caching mechanism on the server side, causing your Time to First Token (TTFT) and your financial costs for long-context reasoning to instantly skyrocket by an order of magnitude.
+Ensure that the prefix of your System Prompts remains absolutely static. Never inject highly volatile dynamic variables (such as live timestamps, random UUIDs, or shifting Session IDs) at the very beginning of the System Prompt. Doing so breaks prefix caching: input that could have been billed at the cache-hit rate gets recomputed at full price, and both time-to-first-token and long-context cost rise noticeably. The gap between cache-hit and cache-miss pricing varies by vendor and changes often, but the direction is constant — the more stable the prefix, the cheaper the bill.
