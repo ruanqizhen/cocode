@@ -136,105 +136,97 @@ Crucially, you can highlight text directly inside these artifacts to leave human
 
 Antigravity is deeply integrated with Google's native Chrome engine. Once an agent finishes writing a frontend component, it can autonomously spin up a headless browser, physically click buttons, fill out forms, and verify logic in a live DOM environment. It isn't just an "Agent that writes code"; it is a "QA Agent that executes comprehensive E2E UI testing."
 
-## Hijacking Claude Code: Running on the DeepSeek Engine
+## Running Claude Code on the DeepSeek Engine
 
-In our previous chapter covering future trends, we posited a highly disruptive thesis: *"The Models are the disposable foot soldiers; the Tooling Harness is the iron-clad fortress."*
+An earlier chapter made a provocative claim: "Models come and go; the harness is the iron camp that endures."
 
-To practically demonstrate this thesis, we are going to get our hands dirty. While Claude Code officially locks its ecosystem to Anthropic's proprietary models, the community has verified that requests can be routed to a compatible proxy layer via environment variables. DeepSeek officially promotes its OpenAI-compatible interface (`https://api.deepseek.com`), while Anthropic compatibility requires a third-party proxy (such as LiteLLM Proxy or a community Claude-to-OpenAI forwarding layer) or a proxy endpoint that supports Anthropic format passthrough.
+Let's prove it physically. Claude Code is nominally tied to Anthropic models, but it lets you redirect requests to an Anthropic-compatible endpoint via environment variables. And DeepSeek now officially provides both an OpenAI-format endpoint (`https://api.deepseek.com`) and an Anthropic-format endpoint (`https://api.deepseek.com/anthropic`) (verified 2026-12), so this graft no longer needs a third-party proxy — the official endpoint connects directly.
 
-This means we can use environment variable spoofing to surgically graft Claude Code—the world-class, terminal-controlling "Harness"—directly onto the immensely cost-effective DeepSeek "Brain," effectively slashing our API costs to a mere fraction of standard Western vendors. Note: this is an unofficial usage and compatibility may change with versions.
+That means we can graft Claude Code's world-class "body" (the harness that knows how to drive terminals and Git) onto DeepSeek's much cheaper "brain"!
 
-Here is the complete, production-grade configuration pipeline required to pull off this heist.
+The honest caveat first: **this is still an unofficial combination.** Claude Code's harness — tool-calling prompts, context compaction, subagent scheduling — is tuned for Claude models. Swap in another vendor's model and the quality and compatibility are on you, and a version upgrade can break things without notice. If low cost is the actual goal, the more orthodox route is an open-source harness with your own API key (BYOK); the tools chapter covers that. This section's real value is proving that body and brain can be separated — plus giving you a backup when your main tool's quota runs dry.
+
+Here is the full configuration pipeline.
 
 ### Prerequisites
 
-1. Ensure a local Node.js environment (v18+) is installed.
-2. Log into the [DeepSeek Developer Platform](https://platform.deepseek.com/), generate a fresh `sk-` format API Key, and ensure the account is funded.
+1. Claude Code installed locally (official native install recommended; no Node.js required — see earlier in this chapter).
+2. An API key from the [DeepSeek Platform](https://platform.deepseek.com/) with some balance in the account.
 
-### Step 1: Global Installation of Claude Code
+### Step 1: Plan the Model Mapping
 
-Execute the official installation command in your host terminal (official native script is preferred, npm is alternative):
+DeepSeek currently has exactly two model IDs (verified 2026-12): `deepseek-flash` (DeepSeek-V4.1-Flash, with vision) and `deepseek-v4-pro` (DeepSeek-V4-Pro, text-only), both with 1M context. **The old `deepseek-chat` / `deepseek-reasoner` IDs were retired on 2026-07-24**; configurations copied from old tutorials will error out.
 
-```bash
-# Official recommended (preferred)
-curl -fsSL https://claude.ai/install.sh | bash
+The mapping is simple: Claude Code's top-tier Opus slot and everyday Sonnet slot point at `deepseek-v4-pro`; the lightweight Haiku slot and subagents point at the cheaper `deepseek-flash`. Running everything on flash also works — lower bill, and you judge the quality trade-off on hard tasks yourself.
 
-# Or via npm (alternative, requires Node.js 18+)
-npm install -g @anthropic-ai/claude-code
-```
+### Step 2: Redirect via Environment Variables
 
-### Step 2: Environment Variable Hijacking
+> **⚠️ Note:** `ANTHROPIC_BASE_URL` points at DeepSeek's official Anthropic-compatible endpoint, `https://api.deepseek.com/anthropic`. Model names must be real DeepSeek IDs — not Claude model names, and no suffix syntax.
 
-We must leverage OS environment variables to route Claude Code's network traffic to a compatible proxy layer, specifying the model identifier at request time.
+#### 🍏 macOS / Linux (shell profile)
 
-> **⚠️ Important:** `https://api.deepseek.com/anthropic` is NOT an official stable Anthropic-compatible endpoint provided by DeepSeek. You must replace it with your own LiteLLM Proxy, Claude-to-OpenAI forwarding proxy, or other community-verified compatible layer address. The official DeepSeek endpoint `https://api.deepseek.com` primarily promotes OpenAI format. The example below uses a placeholder compatible proxy address — **please replace it with a real available proxy address** and use real DeepSeek model IDs (e.g., `deepseek-chat`, `deepseek-reasoner`).
-
-#### 🍏 macOS / Linux Users (Profile Injection)
-
-Open your `~/.zshrc` or `~/.bashrc` and append this configuration to the bottom of the file (**replace proxy address and model with real available values**):
+Append the following to your `~/.zshrc` or `~/.bashrc`:
 
 ```bash
 # =====================================================================
-# CLAUDE CODE + DEEPSEEK (via compatible proxy)
-# Note: ANTHROPIC_BASE_URL must point to an Anthropic-compatible proxy, not the official DeepSeek endpoint directly
+# CLAUDE CODE + DEEPSEEK (official Anthropic-compatible endpoint, verified 2026-12)
 # =====================================================================
-# 1. Hijack base gateway routing, pointing to compatible proxy (example address, replace with real proxy)
-export ANTHROPIC_BASE_URL=https://your-compatible-proxy.example.com/anthropic
+# 1. Redirect requests to DeepSeek's official Anthropic-compatible endpoint
+export ANTHROPIC_BASE_URL=https://api.deepseek.com/anthropic
 
-# 2. Inject your DeepSeek key (forwarded by proxy layer)
+# 2. Your DeepSeek key
 export ANTHROPIC_AUTH_TOKEN="YOUR_DEEPSEEK_API_KEY_XXXXXXXX"
 
-# 3. Model mapping (must use DeepSeek official real model IDs, [1m] suffix syntax not supported)
-export ANTHROPIC_MODEL="deepseek-chat"
-export ANTHROPIC_DEFAULT_OPUS_MODEL="deepseek-chat"
-export ANTHROPIC_DEFAULT_SONNET_MODEL="deepseek-chat"
+# 3. Model mapping: mainstream slots on v4-pro, lightweight slots on flash
+export ANTHROPIC_MODEL="deepseek-v4-pro"
+export ANTHROPIC_DEFAULT_OPUS_MODEL="deepseek-v4-pro"
+export ANTHROPIC_DEFAULT_SONNET_MODEL="deepseek-v4-pro"
+export ANTHROPIC_DEFAULT_HAIKU_MODEL="deepseek-flash"
+export CLAUDE_CODE_SUBAGENT_MODEL="deepseek-flash"
 
-# 4. Route lightweight sub-agent tasks to cost-effective model
-export ANTHROPIC_DEFAULT_HAIKU_MODEL="deepseek-chat"
-export CLAUDE_CODE_SUBAGENT_MODEL="deepseek-chat"
-
-# 5. Increase API timeout if needed
+# 4. Raise the API timeout if needed
 export API_TIMEOUT_MS=600000
+
 ```
 
-Save the file and run `source ~/.zshrc` to apply the magic instantly.
+Then run `source ~/.zshrc` to apply.
 
-#### 🪟 Windows Users (PowerShell Permanent Persistence)
-
-If you operate in a Windows environment via Git Bash or PowerShell, execute the following script to permanently register the user-level system variables:
+#### 🪟 Windows (PowerShell, persistent)
 
 ```powershell
-# Note: Replace BASE_URL with a real Anthropic-compatible proxy address
-[System.Environment]::SetEnvironmentVariable("ANTHROPIC_BASE_URL", "https://your-compatible-proxy.example.com/anthropic", "User")
+[System.Environment]::SetEnvironmentVariable("ANTHROPIC_BASE_URL", "https://api.deepseek.com/anthropic", "User")
 [System.Environment]::SetEnvironmentVariable("ANTHROPIC_AUTH_TOKEN", "YOUR_DEEPSEEK_API_KEY_XXXXXX", "User")
-[System.Environment]::SetEnvironmentVariable("ANTHROPIC_MODEL", "deepseek-chat", "User")
-[System.Environment]::SetEnvironmentVariable("ANTHROPIC_DEFAULT_OPUS_MODEL", "deepseek-chat", "User")
-[System.Environment]::SetEnvironmentVariable("ANTHROPIC_DEFAULT_SONNET_MODEL", "deepseek-chat", "User")
-[System.Environment]::SetEnvironmentVariable("ANTHROPIC_DEFAULT_HAIKU_MODEL", "deepseek-chat", "User")
-[System.Environment]::SetEnvironmentVariable("CLAUDE_CODE_SUBAGENT_MODEL", "deepseek-chat", "User")
+[System.Environment]::SetEnvironmentVariable("ANTHROPIC_MODEL", "deepseek-v4-pro", "User")
+[System.Environment]::SetEnvironmentVariable("ANTHROPIC_DEFAULT_OPUS_MODEL", "deepseek-v4-pro", "User")
+[System.Environment]::SetEnvironmentVariable("ANTHROPIC_DEFAULT_SONNET_MODEL", "deepseek-v4-pro", "User")
+[System.Environment]::SetEnvironmentVariable("ANTHROPIC_DEFAULT_HAIKU_MODEL", "deepseek-flash", "User")
+[System.Environment]::SetEnvironmentVariable("CLAUDE_CODE_SUBAGENT_MODEL", "deepseek-flash", "User")
+
 ```
 
-After execution, spawn a completely new PowerShell window for the variables to take effect.
+Open a fresh PowerShell window afterwards.
 
-### Step 3: The Cold Start
+### Step 3: Cold-Start Verification
 
-Navigate into the root directory of any software project and fire the awakening command:
+In any project root, simply run:
 
 ```bash
 claude
+
 ```
 
-Claude Code will boot up, displaying its slick ASCII animation and initializing its local sandbox filesystem watchers exactly as normal. However, from this moment forward, the raw computing power processing every complex system refactor command you issue is powered entirely by the ultra-efficient DeepSeek architecture!
+Claude Code starts as usual, but from this second on, the compute behind your complex multi-step refactoring tasks is DeepSeek's model. Test with a small task first — confirm tool calls, file edits, and command execution all behave — before handing it anything big. Unofficial combinations don't get to skip verification.
 
-## Reflections on the Red Lines, Pain Points, and Costs of Core Swapping
 
-While this hacker-style "bait-and-switch" can significantly lower your API token bill, you must soberly acknowledge the friction introduced by cross-vendor spoofing. In high-stakes engineering, watch out for these specific landmines:
+## Red Lines, Pain Points, and Costs of Core Swapping
 
-1. **Loss of Native Extended Thinking**: Claude Code is intricately tuned to parse the exact formatting of Claude's native `<thinking>` blocks. Even using the compatible endpoint, DeepSeek's internal reasoning chains may be truncated or improperly parsed by the harness. During exceptionally complex, multi-stage architectural reasoning, you may notice occasional semantic drift or "intelligence degradation."
-2. **Prompt Caching Overhead**: Claude Code heavily exploits Anthropic's native `cache_control` headers to achieve lightning-fast Time to First Token (TTFT) during massive, codebase-wide sessions. When spoofing the DeepSeek endpoint, if the relay's cache management isn't perfectly seamless, the latency after you press 'Enter' will stretch noticeably as the session history bloats.
-3. **The Escape Hatch**: If, during a massive, high-pressure system refactor, you realize the DeepSeek model has fallen into an irrecoverable logic loop regarding a niche framework, don't panic.
-   * macOS/Linux (temporary): `unset ANTHROPIC_BASE_URL` — this only affects the current shell; you must also remove the persistent `export` lines from `~/.zshrc` / `~/.bashrc`.
-   * macOS/Linux (permanent): Delete the `export` lines added above from `~/.zshrc` / `~/.bashrc` and run `source ~/.zshrc`.
-   * Windows: Execute `[System.Environment]::SetEnvironmentVariable("ANTHROPIC_BASE_URL", $null, "User")` to delete the user-level variable, and remove the other related variables from the System Environment Variables settings panel, then restart your terminal. Claude Code will instantly revert to its true form, seamlessly reconnecting to Anthropic's premium, high-speed servers.
+This "core swap" can cut your token bill substantially, but cross-vendor compatibility has physical limits. Watch for these landmines:
 
-DeepSeek's raw intelligence might occasionally trail Anthropic's flagship models, but it is undeniably, spectacularly cheap. This is the exact configuration the author uses at home as a backup. When the main tool hits its plan limits, this Claude Code + DeepSeek combo steps in.
+1. The harness is tuned for Claude. Tool-call formats, thinking-field parsing, and context-compaction strategy all assume Claude is on the other end. DeepSeek's thinking mode and tool-calling habits differ in details, so long complex tasks may occasionally lose the thread. That's not anyone's bug; it's the price of the combination.
+2. Prompt-caching economics change. Claude Code leans heavily on prompt caching to control long-session cost and time-to-first-token. On DeepSeek's endpoint, cache rules and pricing are DeepSeek's (cache hits are genuinely cheap, but peak hours double the price — see the pricing table in the API chapter), so latency and bills in long conversations may not match the native experience.
+3. The escape hatch back to native. If DeepSeek's model loops endlessly on a large refactor, don't panic:
+   * macOS/Linux (temporary): `unset ANTHROPIC_BASE_URL` (current shell only; also remove the persisted lines from `~/.zshrc`).
+   * macOS/Linux (permanent): delete the `export` lines above from `~/.zshrc` / `~/.bashrc` and run `source ~/.zshrc`.
+   * Windows: run `[System.Environment]::SetEnvironmentVariable("ANTHROPIC_BASE_URL", $null, "User")`, remove the remaining variables from the system environment settings, and restart the terminal. Claude Code falls back to the official servers immediately.
+
+DeepSeek can't match native Claude on the hardest tasks, but its price advantage makes it the author's backup AI coding tool at home. When the main tool hits its plan limits, Claude Code + DeepSeek steps in.

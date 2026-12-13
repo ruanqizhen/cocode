@@ -9,7 +9,7 @@ Dependencies: pip install openai psutil (optional notification: pip install win1
 Environment Variables:
     DEEPSEEK_API_KEY  (Required)
     DEEPSEEK_BASE_URL (Optional, defaults to https://api.deepseek.com)
-    DEEPSEEK_MODEL    (Optional, defaults to deepseek-chat)
+    DEEPSEEK_MODEL    (Optional, defaults to deepseek-flash; the old IDs deepseek-chat/deepseek-reasoner were retired on 2026-07-24)
 """
 
 import os, sys, json, shutil, subprocess, threading, tempfile, time
@@ -60,7 +60,7 @@ if not API_KEY:
     sys.exit(1)
 
 BASE_URL = os.environ.get("DEEPSEEK_BASE_URL", "https://api.deepseek.com")
-MODEL    = os.environ.get("DEEPSEEK_MODEL", "deepseek-chat")
+MODEL    = os.environ.get("DEEPSEEK_MODEL", "deepseek-flash")
 
 try:
     client = OpenAI(api_key=API_KEY, base_url=BASE_URL)

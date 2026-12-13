@@ -2,7 +2,9 @@
 
 > "Give me a lever long enough and a fulcrum on which to place it, and I shall move the world." — Archimedes
 
-Most AI platforms provide more than just convenient web applications (like ChatGPT or Claude Web); they also offer **API interfaces** that allow developers to integrate large language models directly into their code. The underlying magic powering all mainstream AI programming tools on the market today (such as Cursor, Windsurf, Cline, or Aider) is simply the orchestration of these API interfaces, encapsulating complex workflows behind the scenes.
+> Models, prices, and API details in this chapter were verified in 2026-12. Model IDs and prices rotate quickly; check each vendor's official docs. See the appendix "Volatile Information Table" for a consolidated list.
+
+Most AI platforms provide more than just convenient web applications (like ChatGPT or Claude Web); they also offer **API interfaces** that allow developers to integrate large language models directly into their code. The underlying magic powering all mainstream AI programming tools on the market today (such as Grok Build (formerly Cursor, renamed 2026-11-30), Devin Desktop (formerly Windsurf, renamed 2026-06-02), Cline, or Aider) is simply the orchestration of these API interfaces, encapsulating complex workflows behind the scenes.
 
 Understanding and mastering AI APIs not only demystifies the core logic of these top-tier programming tools, but more importantly, it empowers you to seamlessly embed AI capabilities into your own applications to build bespoke tools. This chapter will take you from the basics to advanced concepts, covering core paradigms, advanced capabilities, the current global API ecosystem, and practical implementation examples, providing you with comprehensive technical literacy in the AI space.
 
@@ -20,12 +22,13 @@ API interactions typically utilize an **array of conversation history**. Each me
 
 ### Hyperparameters
 
-* **`temperature`**: Dictates the randomness and creative variance of the model's output. Values generally range from `0.0` to `2.0`, with vendor differences: OpenAI `0.0`–`2.0`, Anthropic `0.0`–`1.0`, DeepSeek `0.0`–`1.0`.
-  * For deterministic tasks requiring extreme precision—such as **writing code, extracting data, or converting formats**—it is critical to set this to **`0.0` or a very low value (like `0.1`)** to guarantee stable outputs and rigorous logic.
-  * For creative tasks like copywriting or brainstorming, you can increase this to `0.7` or higher.
+* **`temperature` and reasoning effort are two different things** — the easiest trap to fall into these days:
+  * Temperature controls randomness. With older non-reasoning models, setting it to `0.0`–`0.2` for code generation or data extraction was standard practice; but even `0` never guaranteed byte-identical output. It makes results steadier, it is not a determinism switch.
+  * Today's mainstream models are mostly reasoning models. What actually decides how deeply they think — and how many tokens they burn — is the reasoning-effort setting (called effort, thinking, `reasoning_effort`, etc., depending on the vendor), typically in low/medium/high tiers. Some models ignore temperature and other sampling parameters entirely while thinking mode is on (DeepSeek's current models do exactly this; see below).
+  * Practical tuning order: pick the model tier first, then the reasoning effort, and only then temperature. Low effort for simple tasks, high effort for hard ones. Exact parameter names and ranges: check each vendor's official docs.
+* **`max_tokens`**: Caps the maximum tokens in a single reply (guarding against runaway generation and protecting your wallet). Note that reasoning tokens usually count toward output, so capping too tightly can truncate the answer itself.
+* **`stream`**: When `true`, the API returns data token by token (Server-Sent Events) instead of all at once — a big UX win for interactive terminals and chat UIs.
 
-* **`max_tokens`**: Caps the absolute maximum number of tokens a model can generate in a single response. This acts as a safeguard against the AI hallucinating or falling into an infinite generation loop, effectively protecting your API budget.
-* **`stream`**: When set to `true`, the API streams data back character-by-character (using Server-Sent Events) instead of forcing you to wait for the entire response to generate before returning it. This drastically improves perceived latency and user experience when building interactive chat interfaces or terminal outputs.
 
 ## The "Two Great Magics" Behind AI Tools
 
@@ -52,7 +55,7 @@ With this mechanism in place, your local code parser can reliably ingest the JSO
 
 ### Tool Use / Function Calling
 
-This is the very soul of an autonomous Agent and the exact mechanism that enables tools like Cline and Windsurf to seemingly "control your computer."
+This is the very soul of an autonomous Agent and the exact mechanism that enables tools like Cline and Devin Desktop (formerly Windsurf) to seemingly "control your computer."
 
 In standard API calls, a large language model acts as an "armchair strategist." It can write terminal commands, but it has no physical mechanism to execute them. However, through **Tool Use**, you can achieve a closed-loop automation of AI decision-making and real-world program execution:
 
@@ -80,47 +83,36 @@ sequenceDiagram
 
 ## Global AI API Providers
 
-In today's AI API landscape, major model vendors have stratified into distinct tiers. For engineers, the primary metric when selecting a provider is the delicate balance between raw reasoning performance and operational cost.
+A warning up front: the specific model names and prices in this section were verified in 2026-12, and will likely have changed again within a few months. Focus on the **tiers and the selection method**; treat names as dated examples, and check official docs for current IDs and pricing before you build on them.
 
-### Peak Performance Tier: The Coding Heavyweights
+By tier, the landscape looks like this: **flagship** (strongest, priciest, for hard problems), **mainstream** (the default for everyday coding), **fast/lightweight** (cheap and quick, for chores), and **open-weight** (self-hostable, local-runnable; privacy and cost under your own control). Million-token context windows are table stakes across vendors by late 2026, no longer one company's exclusive selling point — and a big window is not a license to dump your whole project in; the Context chapter covers how to manage it properly.
 
-For complex programming logic, vast system refactoring, and Agentic workflows, **Anthropic (Claude)** and **OpenAI** undisputed champions, occupying the highest tier of global performance.
+### Flagship and Mainstream Tiers: Who Codes Best?
 
-* **The Performance King: Anthropic (Claude)**
-  Anthropic is widely regarded by developers as the absolute best vendor for code generation, structural refactoring, and bug fixing. Its flagship models (the Claude Sonnet/Opus series) serve as the default backend for nearly all premium AI programming tools. While its **overall pricing leans premium**, its exceptional adherence to complex instructions combined with aggressive prompt caching discounts (which can substantially reduce input costs) makes it highly cost-effective when manipulating massive codebases.
-  
-* **The All-Around Grandmaster: OpenAI**
-  As the industry pioneer, OpenAI boasts the most comprehensive model lineup (spanning from the ultra-lightweight GPT-4o-mini to the elite reasoning o1/o3 series). In general production workloads, their advanced reasoning models excel at unraveling highly complex algorithmic problems through extensive, hidden "Chain of Thought" self-correction. OpenAI's pricing sits firmly in the **industry's mid-to-high bracket**.
+For coding logic, complex refactoring, and agentic workflows, **Anthropic (Claude)**, **OpenAI**, and **Google (Gemini)** remain the first tier. Current model names as of 2026-12, for example: Claude Fable 5.2 / Opus 5.5 / Sonnet 5.5 on Anthropic's side, GPT-6.2 Astra / Sol on OpenAI's, and the Gemini 4 family (Carbon / Neon / Hydrogen) on Google's. Read these as examples, not constants to copy into your code — API model IDs come from official docs.
 
-### Ultimate Cost-Effectiveness Tier: The Budget Powerhouses
+* **Anthropic (Claude)**: Long-standing strong reputation for code generation, refactoring, and bug fixing; the default backend for many AI coding tools. Mid-to-high pricing, but prompt-caching discounts cut long-session input costs substantially.
+* **OpenAI**: The most complete lineup, from lightweight to flagship reasoning tiers, and its API format is the de facto industry standard (many vendors offer OpenAI-compatible endpoints; DeepSeek is one). Also mid-to-high pricing.
+* **Google (Gemini)**: Relatively generous pricing and free quotas, good for indie prototyping. Long context used to be its headline; now everyone has it, so the choice comes down to price, speed, and subscriptions you already hold.
 
-If you are highly sensitive to costs, or if you are architecting high-throughput batch processing pipelines, two vendors currently offer unparalleled value:
+### Cost-Effectiveness and Open-Weight Tiers
 
-* **The Price Butcher: DeepSeek**
-  DeepSeek is an anomaly in the industry, aggressively setting the **global price floor**. The API costs for its latest flagship and deep-reasoning models are a mere fraction of comparable Western models. When their prompt cache is triggered, input costs drop to virtually zero. DeepSeek provides elite-tier programming and mathematical reasoning capabilities at an unprecedentedly low price point.
-  
-* **The King of Long Context: Google (Gemini)**
-  Google represents **accessible scalability** among major providers. Gemini's killer feature is its massive context window (spanning millions of tokens), which allows you to blindly dump entire project repositories into the prompt context. Furthermore, Gemini offers exceptionally generous free tiers, making it the ideal sandbox for independent developers and startup teams prototyping new concepts.
+* **DeepSeek**: The representative of the value route. Its two current API models are `deepseek-flash` (DeepSeek-V4.1-Flash, with vision) and `deepseek-v4-pro` (DeepSeek-V4-Pro, text-only); details and pricing are in the hands-on section below. One warning: the old IDs `deepseek-chat` / `deepseek-reasoner` were retired on 2026-07-24. Plenty of old tutorials still use them; copying those examples will simply error out.
+* **Open-weight models**: Kimi, Qwen, GLM and other Chinese models, plus the Llama family and peers, publish downloadable weights. They suit workloads where data must not leave your walls, where you want to run locally or on your own servers, or where you want inference costs under your own control. The price is running your own GPUs, inference stack, and upgrades. Most also offer hosted APIs if you'd rather not self-host.
+* **Domestic cloud providers**: Alibaba Cloud, Baidu, ByteDance and other local platforms have natural advantages in Chinese-language understanding, network stability inside China, and data-compliance requirements, with fierce price competition.
 
-### Niche Scenarios and Enterprise Compliance Tier
+### Niche Scenarios and Enterprise Compliance
 
-Beyond the big four, several specialized providers cater to distinct operational or compliance requirements:
+* **Regional compliance**: European vendors such as Mistral AI keep data inside the EU, a common choice for projects that must pass GDPR audits.
+* **Enterprise hosting**: Cloud platforms such as AWS Bedrock and Azure aggregate models from multiple vendors at a platform premium, in exchange for VPC isolation, SLA guarantees, and commitments that enterprise data won't train public models.
 
-* **Top Choice for Localization: Domestic Chinese Models**
-  For developers operating within China, local powerhouses like Alibaba Cloud (Qwen), Baidu (ERNIE), Zhipu AI, Moonshot AI (Kimi), and ByteDance (Doubao) offer fiercely competitive pricing. They possess a natural advantage in processing Chinese context, guarantee localized network stability, and strictly adhere to domestic data compliance regulations.
-  
-* **Total Privacy & Self-Hosting: Meta (Llama)**
-  While Meta does not directly sell an API service, their robust open-source Llama series allows enterprises to deploy models entirely on-premise. If you possess the necessary GPU infrastructure and have zero-tolerance privacy requirements for sensitive proprietary code, self-hosting Llama ensures your data never leaves your internal network.
-  
-* **European Compliance Benchmark: Mistral AI**
-  As Europe's premier AI lab, Mistral delivers highly capable models with excellent cost-effectiveness (especially regarding output token pricing) while ensuring data remains sovereign within the EU. They are the definitive choice for multinational architectures requiring strict GDPR compliance.
-  
-* **Enterprise-Grade Managed Security: AWS Bedrock & Azure OpenAI**
-  By proxying model access through massive cloud providers, enterprises incur a platform premium (**resulting in higher overall costs**). In exchange, they receive financial-grade security isolation (VPC integration), private network tunneling, strict SLAs, and ironclad guarantees that proprietary enterprise data will never be leveraged to train public models.
+The selection method matters more than the roster: get the task working on a mainstream-tier model, measure cost per task (see the engineering advice at the end of this chapter), then decide which steps drop to the fast tier and which rise to flagship. Rosters change quarterly; the method doesn't.
 
-## The Four Mainstream AI API Implementation Paradigms
 
-Below, we provide pristine, production-ready code snippets for the top four AI providers, strictly adhering to their latest SDK specifications.
+
+## Hands-On: Four Representative APIs
+
+Below are clean, ready-to-run snippets for four representative providers. SDK syntax is relatively stable; **model IDs change fast**. Except for DeepSeek, the examples use a placeholder — fill in the current ID from each vendor's official docs (this chapter was verified in 2026-12).
 
 ### OpenAI (The Standard Call)
 
@@ -136,8 +128,7 @@ from openai import OpenAI
 client = OpenAI()
 
 response = client.chat.completions.create(
-    model="gpt-4o-mini",
-    temperature=0.0,
+    model="gpt-6.2-sol",  # mainstream tier as of 2026-12; IDs rotate, check official docs
     messages=[
         {"role": "system", "content": "You are a senior algorithmic engineering coach."},
         {"role": "user", "content": "Implement a generator for the first N terms of the Fibonacci sequence in a single line of Python."}
@@ -158,8 +149,7 @@ const openai = new OpenAI();
 
 // Note: top-level await requires "type": "module" in package.json or .mjs extension, or wrap in (async () => { ... })()
 const response = await openai.chat.completions.create({
-  model: "gpt-4o-mini",
-  temperature: 0.0,
+  model: "gpt-6.2-sol", // mainstream tier as of 2026-12; IDs rotate, check official docs
   messages: [
     { role: "system", content: "You are a senior algorithmic engineering coach." },
     { role: "user", content: "Implement a generator for the first N terms of the Fibonacci sequence in a single line of Python." }
@@ -186,9 +176,8 @@ from anthropic import Anthropic
 client = Anthropic() 
 
 message = client.messages.create(
-    model="claude-sonnet-4-0", 
+    model="claude-sonnet-5-5",  # mainstream tier as of 2026-12; IDs rotate, check official docs
     max_tokens=2048,
-    temperature=0.0,
     system="You are a rigorous software security audit expert.",
     messages=[
         {"role": "user", "content": "Analyze whether the following code presents an SQL injection vulnerability:\n\n`db.execute('SELECT * FROM users WHERE name = ' + user_input)`"}
@@ -198,7 +187,7 @@ message = client.messages.create(
 print(message.content[0].text)
 ```
 
-### Google Gemini (Next-Generation SDK for Long Context)
+### Google Gemini
 
 Google recently launched a modernized `google-genai` SDK, offering syntax that is vastly more elegant and consistent than its legacy iterations.
 
@@ -215,69 +204,89 @@ from google.genai import types
 client = genai.Client()
 
 response = client.models.generate_content(
-    model='gemini-2.5-flash', 
+    model='gemini-4-neon',  # mainstream tier as of 2026-12; IDs rotate, check official docs
     contents='How do I rapidly deploy a PostgreSQL database using Docker?',
     config=types.GenerateContentConfig(
         system_instruction="You are a seasoned cloud infrastructure and operations expert.",
-        temperature=0.1,
     ),
 )
 
 print(response.text)
 ```
 
-### DeepSeek (Standard Compatibility and Chain of Thought Extraction)
+### DeepSeek (OpenAI-Compatible Format and Chain-of-Thought Extraction)
 
-#### 🐍 Python Example (Seamlessly reusing the OpenAI SDK to call V4 models)
+DeepSeek officially offers both an OpenAI-format endpoint (`https://api.deepseek.com`, including a Responses API) and an Anthropic-format endpoint (`https://api.deepseek.com/anthropic`). The examples below use the common OpenAI format.
+
+First, a major trap: **the old IDs `deepseek-chat` and `deepseek-reasoner` were retired on 2026-07-24 and no longer work.** There are exactly two current models (verified 2026-12):
+
+| Model ID | Model | Vision | Context | Max output |
+| --- | --- | --- | --- | --- |
+| `deepseek-flash` | DeepSeek-V4.1-Flash-1017 | Yes | 1M | 384K |
+| `deepseek-v4-pro` | DeepSeek-V4-Pro-0813 | No (text-only) | 1M | 384K |
+
+Both support thinking and non-thinking modes, with thinking on by default; reasoning depth is set via `reasoning_effort` (`low` / `high` by default / `max`). In thinking mode, `temperature` and other sampling parameters are ignored — a live example of "temperature and reasoning effort are two different things." The chain of thought comes back in the `reasoning_content` field, and thinking tokens are billed as output. For the exact syntax to toggle thinking, see the official docs.
+
+Pricing (USD per 1M tokens, verified 2026-12) uses peak/off-peak rates; peak is weekdays 01:00–04:00 and 06:00–10:00 UTC, and off-peak is exactly half of peak:
+
+| Model | Input (cache miss) peak/off-peak | Input (cache hit) peak/off-peak | Output peak/off-peak |
+| --- | --- | --- | --- |
+| `deepseek-flash` | 0.30 / 0.15 | 0.006 / 0.003 | 1.20 / 0.60 |
+| `deepseek-v4-pro` | 1.32 / 0.66 | 0.044 / 0.022 | 3.96 / 1.98 |
+
+In other words, batch work run off-peak with a stable prompt prefix that hits the cache can be extremely cheap; conversely, long high-effort sessions at peak hours add up fast.
+
+#### 🐍 Python Example (reusing the OpenAI SDK)
 
 ```python
 import os
 from openai import OpenAI
 
-# Instantiate the client and point the base URL directly to DeepSeek's endpoint
+# Point at DeepSeek's official endpoint (OpenAI-compatible format)
 client = OpenAI(
     base_url="https://api.deepseek.com",
     api_key=os.environ.get("DEEPSEEK_API_KEY")
 )
 
 response = client.chat.completions.create(
-    model="deepseek-chat",  # DeepSeek V3/V4 chat model
-    temperature=0.0,
+    model="deepseek-flash",
     messages=[
-        {"role": "system", "content": "You are an exceptionally concise senior engineer who strictly avoids conversational fluff."},
-        {"role": "user", "content": "Define what a 'Closure' is in JavaScript, strictly limiting your response to two sentences."}
+        {"role": "system", "content": "You are an extremely concise geek mentor. No fluff."},
+        {"role": "user", "content": "Explain what a closure is, in two sentences max."}
     ]
 )
 
 print(response.choices[0].message.content)
+
 ```
 
-#### 🧠 Chain of Thought Extraction for DeepSeek-R1 (Reasoning Model)
+#### 🧠 Extracting the Chain of Thought (`reasoning_content`)
 
-When invoking advanced deep reasoning models (like `model="deepseek-reasoner"`), you can extract the AI's internal logical deduction process—its Chain of Thought—via the `reasoning_content` attribute, in addition to the final output:
+In thinking mode (on by default), you can read the model's reasoning process from `reasoning_content` in addition to the final answer. For hard problems, switch to `deepseek-v4-pro` and raise `reasoning_effort` to `max` (exact syntax per official docs):
 
 ```python
 response = client.chat.completions.create(
-    model="deepseek-reasoner", 
+    model="deepseek-v4-pro",
     messages=[
-        {"role": "user", "content": "Prove that for any positive integer n, n^3 - n is always divisible by 6."}
+        {"role": "user", "content": "Prove: for positive integer n, n^3 - n is always divisible by 6."}
     ]
 )
 
-# Extract and print the internal Chain of Thought (The reasoning process)
-print("=== Reasoning Process ===")
+# Extract and print the chain of thought
+print("=== Reasoning ===")
 print(response.choices[0].message.reasoning_content)
 
-# Extract and print the final output
-print("\n=== Final Answer ===")
+# Extract and print the final answer
+print("\n=== Final answer ===")
 print(response.choices[0].message.content)
+
 ```
 
-During the writing of this book, DeepSeek's pricing heavily undercut the competition, making it the author's primary model of choice. Consequently, the practical examples throughout the remainder of this book are primarily built atop DeepSeek models.
+While writing this book, DeepSeek's pricing was markedly lower than overseas models in the same tier, making it the author's daily driver. Most examples later in the book are built on DeepSeek models.
 
 ## Engineering Implementation Advice
 
 1. **Calculate the "Cost per Task," Not Just the Unit Price**: The cheapest model isn't necessarily the most cost-effective solution. If a highly affordable model hallucinates and requires three separate requests to generate correct code, while a premium model generates flawless code on the first attempt, the premium model is actually the optimal choice for both time and capital.
 2. **Aggressively Leverage Prompt Caching**: If your AI scripts rely on massive system prompts or frequently ingest the entire codebase context, ensure your request prefixes remain static. This triggers prompt caching discounts across major vendors, potentially eliminating the vast majority of your input billing costs.
-3. **Implement a Multi-Model Orchestration Strategy**: In a production environment, avoid vendor lock-in. Utilize elite reasoning models (like Claude 3.5 Sonnet or OpenAI o1/o3) for top-level architectural design and complex task delegation. Then, route the execution of localized tasks—like writing boilerplate code, parsing logs, or generating unit tests—to blazing-fast, economical models (like GPT-4o-mini or Gemini Flash).
+3. **Implement a Multi-Model Orchestration Strategy**: In a production environment, avoid vendor lock-in. Use flagship-tier models for top-level architecture design and task decomposition, and route localized execution tasks — boilerplate code, log parsing, unit-test generation — to fast-tier models. Batch work that can run off-peak shouldn't run at peak prices.
 4. **Utilize Batch APIs for Asynchronous Workloads**: If you are architecting tools for background code review, massive log analysis, or full-repository documentation generation where sub-second latency is irrelevant, leverage the vendor's Batch APIs. This simple architectural shift can substantially lower your operational costs.

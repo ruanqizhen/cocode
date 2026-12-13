@@ -147,61 +147,51 @@ Antigravity 深度打通了 Google 自家的 Chrome 浏览器内核。当代理�
 
 在上一章的未来趋势中，我们抛出了一个极具颠覆性的行业论断：“模型是流水的老兵，工具层的 Harness 才是铁打的营盘。”
 
-为了向你以物理级的方式证明这个论点，我们要玩一把硬核的。Claude Code 官方虽然名义上绑定了 Anthropic 模型，但社区已验证可通过环境变量将请求路由到兼容层。DeepSeek 官方主推 OpenAI 兼容接口，而 Anthropic 兼容则需通过第三方代理（如 LiteLLM Proxy 或社区转发层）实现，或使用支持 Anthropic 格式透传的代理端点。
+为了向你以物理级的方式证明这个论点，我们要玩一把硬核的。Claude Code 名义上绑定 Anthropic 模型，但它允许通过环境变量把请求改道到 Anthropic 兼容端点。而 DeepSeek 官方现在同时提供 OpenAI 格式（`https://api.deepseek.com`）和 Anthropic 格式（`https://api.deepseek.com/anthropic`）两种端点（核实于 2026-12），所以这条嫁接路线不再需要第三方代理转发，官方端点就能接。
 
-这意味着，我们可以通过环境变量，将 Claude Code 那个世界级、懂得如何深度操控终端和 Git 的聪明“身体（Harness）”，嫁接到价格更具优势的 DeepSeek 大脑上！但需注意：这属于非官方用法，兼容性可能随版本变化。
+这意味着，我们可以通过环境变量，将 Claude Code 那个世界级、懂得如何深度操控终端和 Git 的聪明“身体（Harness）”，嫁接到价格更具优势的 DeepSeek 大脑上！
+
+先把丑话说在前面：**这仍然是非官方组合。**Claude Code 的 Harness——工具调用的提示词、上下文压缩、子代理调度——都是针对 Claude 模型调优的，换上别家的模型，效果和兼容性都要自己担，版本升级后也可能突然出问题。真想走低成本路线，更正统的做法是开源 Harness + 自带 API Key（BYOK），工具地图一章会讲。这一节的价值主要是证明“身体和大脑可以拆开”这件事本身，顺便给主力工具额度用完时留个备用方案。
 
 下面为你奉上整套配置流水线。
 
 ### 前置条件准备
 
-1. 确保本地安装了 Node.js 18+ 环境。
-2. 登录 [DeepSeek Platform](https://platform.deepseek.com/) 开发者后台，生成一枚全新的 `sk-` 格式 API Key，并确保账户内注入了充足的算力余额。
+1. 本地装好 Claude Code（安装方式见本章前文，官方推荐原生安装，不需要 Node.js）。
+2. 登录 [DeepSeek Platform](https://platform.deepseek.com/) 开发者后台，生成一枚 API Key，并确保账户内有余额。
 
-### 步骤一：全局安装 Claude Code
+### 步骤一：想清楚模型映射
 
-在你的宿主终端内执行安装命令（官方当前推荐原生脚本为首选，npm 为备选）：
+DeepSeek 现行只有两个模型 ID（核实于 2026-12）：`deepseek-flash`（DeepSeek-V4.1-Flash，有视觉）和 `deepseek-v4-pro`（DeepSeek-V4-Pro，纯文本），都是 1M 上下文。**旧的 `deepseek-chat` / `deepseek-reasoner` 已于 2026-07-24 退役**，网上老教程里的配置照抄会报错。
 
-```bash
-# 官方推荐（首选）
-curl -fsSL https://claude.ai/install.sh | bash
+映射思路很简单：Claude Code 里代表“最强档”的 Opus 位和日常主力 Sonnet 位，指向 `deepseek-v4-pro`；代表“轻量快档”的 Haiku 位和子代理，指向便宜的 `deepseek-flash`。全都用 flash 也行，账单更低，复杂任务的质量就自己掂量。
 
-# 或 npm 方式（备选，需 Node.js 18+）
-npm install -g @anthropic-ai/claude-code
+### 步骤二：实施环境变量改道
 
-```
-
-### 步骤二：实施环境变量劫持
-
-我们需要利用环境变量，在 Claude Code 发起网络请求的瞬间，将流量路由到兼容层中转服务器上，并指定模型名称。
-
-> **⚠️ 重要声明：** `https://api.deepseek.com/anthropic` 并非 DeepSeek 官方稳定提供的 Anthropic 兼容端点，实际使用时需替换为你自建的 LiteLLM Proxy、Claude-to-OpenAI 转发代理或社区验证可用的兼容层地址。DeepSeek 官方 `https://api.deepseek.com` 主推 OpenAI 格式。下方示例以社区常见的兼容代理写法为示意，**请替换为实际可用的代理地址**，并使用 DeepSeek 官方存在的模型 ID（如 `deepseek-chat`、`deepseek-reasoner`）。
+> **⚠️ 说明：** `ANTHROPIC_BASE_URL` 指向 DeepSeek 官方的 Anthropic 兼容端点 `https://api.deepseek.com/anthropic`。模型名必须填 DeepSeek 官方真实存在的 ID，不要写 Claude 的型号，也不要加任何后缀语法。
 
 #### 🍏 macOS / Linux 用户（写入 Shell 配置文件）
 
-打开你的 `~/.zshrc` 或 `~/.bashrc` 文件，将以下配置粘贴到最底部（**替换代理地址和模型为真实可用值**）：
+打开你的 `~/.zshrc` 或 `~/.bashrc` 文件，将以下配置粘贴到最底部：
 
 ```bash
 # =====================================================================
-# CLAUDE CODE + DEEPSEEK (via compatible proxy)
-# 注意：ANTHROPIC_BASE_URL 需指向 Anthropic 兼容代理，而非 DeepSeek 官方直接端点
+# CLAUDE CODE + DEEPSEEK（官方 Anthropic 兼容端点，核实于 2026-12）
 # =====================================================================
-# 1. 劫持基础网关路由，指向兼容代理（示例地址，请替换为实际代理）
-export ANTHROPIC_BASE_URL=https://your-compatible-proxy.example.com/anthropic
+# 1. 把请求改道到 DeepSeek 官方 Anthropic 兼容端点
+export ANTHROPIC_BASE_URL=https://api.deepseek.com/anthropic
 
-# 2. 注入你的 DeepSeek 密钥（由代理层转发）
+# 2. 注入你的 DeepSeek 密钥
 export ANTHROPIC_AUTH_TOKEN="你的_DEEPSEEK_API_KEY_XXXXXXXX"
 
-# 3. 模型映射（必须使用 DeepSeek 官方真实模型 ID，不支持 [1m] 后缀语法）
-export ANTHROPIC_MODEL="deepseek-chat"
-export ANTHROPIC_DEFAULT_OPUS_MODEL="deepseek-chat"
-export ANTHROPIC_DEFAULT_SONNET_MODEL="deepseek-chat"
+# 3. 模型映射：主力位用 v4-pro，轻量位用 flash
+export ANTHROPIC_MODEL="deepseek-v4-pro"
+export ANTHROPIC_DEFAULT_OPUS_MODEL="deepseek-v4-pro"
+export ANTHROPIC_DEFAULT_SONNET_MODEL="deepseek-v4-pro"
+export ANTHROPIC_DEFAULT_HAIKU_MODEL="deepseek-flash"
+export CLAUDE_CODE_SUBAGENT_MODEL="deepseek-flash"
 
-# 4. 将轻量子代理定向给性价比高的模型
-export ANTHROPIC_DEFAULT_HAIKU_MODEL="deepseek-chat"
-export CLAUDE_CODE_SUBAGENT_MODEL="deepseek-chat"
-
-# 5. 放开 API 超时上限限制（如需）
+# 4. 放开 API 超时上限限制（如需）
 export API_TIMEOUT_MS=600000
 
 ```
@@ -211,20 +201,19 @@ export API_TIMEOUT_MS=600000
 #### 🪟 Windows 用户（PowerShell 永久持久化）
 
 ```powershell
-# 注意：请将 BASE_URL 替换为实际可用的 Anthropic 兼容代理地址
-[System.Environment]::SetEnvironmentVariable("ANTHROPIC_BASE_URL", "https://your-compatible-proxy.example.com/anthropic", "User")
+[System.Environment]::SetEnvironmentVariable("ANTHROPIC_BASE_URL", "https://api.deepseek.com/anthropic", "User")
 [System.Environment]::SetEnvironmentVariable("ANTHROPIC_AUTH_TOKEN", "你的_DEEPSEEK_API_KEY_XXXXXX", "User")
-[System.Environment]::SetEnvironmentVariable("ANTHROPIC_MODEL", "deepseek-chat", "User")
-[System.Environment]::SetEnvironmentVariable("ANTHROPIC_DEFAULT_OPUS_MODEL", "deepseek-chat", "User")
-[System.Environment]::SetEnvironmentVariable("ANTHROPIC_DEFAULT_SONNET_MODEL", "deepseek-chat", "User")
-[System.Environment]::SetEnvironmentVariable("ANTHROPIC_DEFAULT_HAIKU_MODEL", "deepseek-chat", "User")
-[System.Environment]::SetEnvironmentVariable("CLAUDE_CODE_SUBAGENT_MODEL", "deepseek-chat", "User")
+[System.Environment]::SetEnvironmentVariable("ANTHROPIC_MODEL", "deepseek-v4-pro", "User")
+[System.Environment]::SetEnvironmentVariable("ANTHROPIC_DEFAULT_OPUS_MODEL", "deepseek-v4-pro", "User")
+[System.Environment]::SetEnvironmentVariable("ANTHROPIC_DEFAULT_SONNET_MODEL", "deepseek-v4-pro", "User")
+[System.Environment]::SetEnvironmentVariable("ANTHROPIC_DEFAULT_HAIKU_MODEL", "deepseek-flash", "User")
+[System.Environment]::SetEnvironmentVariable("CLAUDE_CODE_SUBAGENT_MODEL", "deepseek-flash", "User")
 
 ```
 
 配置完成后，重新打开一个干净的 PowerShell 窗口即可。
 
-### 步骤三：见证奇迹的冷启动
+### 步骤三：冷启动验证
 
 现在，进入你的任意软件工程项目根目录下，直接敲下唤醒圣谕：
 
@@ -233,20 +222,18 @@ claude
 
 ```
 
-此时，Claude Code 依然会像往常一样拉起控制台字符动画，初始化本地沙箱文件监控器。但从这一秒起，你在终端里下达的所有复杂多步代码改写任务，其背后真正提供算力支撑的，已经是性价比极高的 DeepSeek 大脑了！
+Claude Code 会像往常一样启动，但从这一秒起，你下达的复杂多步代码改写任务，背后真正提供算力支撑的，已经是 DeepSeek 的模型了。先拿一个小任务试水，确认工具调用、文件修改、命令执行都正常，再上大任务——非官方组合，验证成本省不得。
 
 
 ## 换核运行的红线、痛点与代价反思
 
 这种“偷天换日”虽然能帮你将开发 Token 账单显著降低，但也必须客观面对跨厂商兼容时产生的物理硬伤。在实践中，你需要特别注意并防范以下“地雷”：
 
-1. 缺失原生的 Extended Thinking（扩展思考）功能：Claude Code 底层是针对 Claude 原生特有的 `thinking` 字段进行解析设计的。DeepSeek 即使通过兼容层接入，其思考推理链条也可能会被压缩或忽略，在面对超级复杂的系统长推理时，可能会发生偶发性的语义失联或“降智”。
-2. 提示词缓存（Prompt Caching）的失效开销：Claude Code 极度依赖 Anthropic 官方的 `cache_control` 特性，以此来实现超长会话中对代码库全量常驻时的极速首字输出（TTFT）。换用第三方兼容接口后，如果该端点对缓存的管理不够完善，你可能会发现长对话中每一次按回车的等待时间开始拉长。
-3. 回归原生的逃生通道：如果你在大规模高压重构时，发现 DeepSeek 的模型因为某些小众框架的闭源常识出现反复死循环，不要惊慌。
+1. Harness 是为 Claude 调的：Claude Code 的工具调用格式、思考字段解析、上下文压缩策略，都默认对面坐着 Claude。DeepSeek 的 thinking 模式和工具调用习惯与 Claude 不完全一致，复杂长任务里可能出现偶发性的语义失联或“降智”，这不是谁的 bug，是组合本身的代价。
+2. 提示词缓存的收益要打折：Claude Code 极度依赖提示缓存来压长会话的成本和首字延迟。换到 DeepSeek 端点后，缓存的命中规则和计价按 DeepSeek 的来（缓存命中价确实很便宜，但高峰时段价格翻倍，见 API 一章的计价表），长对话的等待时间和账单都可能和原生体验不一样。
+3. 回归原生的逃生通道：如果你在大规模高压重构时，发现 DeepSeek 的模型出现反复死循环，不要惊慌。
    * macOS/Linux（临时）：`unset ANTHROPIC_BASE_URL`（仅当前 Shell 生效，需同时从 `~/.zshrc` 删除持久化配置）。
    * macOS/Linux（永久）：从 `~/.zshrc` / `~/.bashrc` 中删除上述 `export` 行，执行 `source ~/.zshrc`。
    * Windows：执行 `[System.Environment]::SetEnvironmentVariable("ANTHROPIC_BASE_URL", $null, "User")` 删除用户级变量，并从系统环境变量设置面板中移除其余相关变量，重启终端即可。Claude Code 会瞬间退回到官方服务器。
 
 DeepSeek 虽然在极端复杂任务上能力不及 Claude 原生模型，但价格更具优势，是笔者在家使用的备用 AI 编程工具。当主力工具超出套餐限量时，使用 Claude Code + DeepSeek 顶上。
-
-
