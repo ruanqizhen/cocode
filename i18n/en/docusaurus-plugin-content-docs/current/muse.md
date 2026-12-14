@@ -34,7 +34,7 @@ Their strengths are broad knowledge and fast answers. They are good for asking q
 
 ### Category 2: AI Programming Tools
 
-Think Copilot, Cursor, or Claude Code. They live inside your editor, can see your code, and help you complete, refactor, and fix bugs.
+Think Copilot, Claude Code, Codex, or Grok Build (formerly Cursor). They live inside your editor, terminal, or desktop app, can see your code, and help you complete, refactor, and fix bugs.
 
 Their strength is writing code itself, and the productivity gain in day-to-day development is obvious. But the working mode is "you lead, it assists": how to structure the project, which framework to use, what to do first — those decisions are still yours. It is more like a pair-programming partner with a very good keyboard than an engineer who can deliver independently.
 
@@ -45,6 +45,8 @@ Muse does not just *see* code; it can *touch* a computer.
 It can search for material on its own, write files, run commands, open a browser and click buttons, install dependencies, and run tests. The working mode is reversed: you describe the goal, it handles execution; you review the result, it handles the rework.
 
 An analogy: web AI is a consultant — it offers advice but does no work. An AI programming tool is a pair-programming partner — it writes alongside you. Muse is the apprentice you are mentoring: you assign the job, and it runs off and gets it done.
+
+Of course, this boundary is blurring: coding agents like Claude Code and Codex can also run in the background and be invoked by other agents, and Muse can write code too. The real dividing line is not the name but where each one lives and where its task boundary sits — a coding agent lives in your repository and revolves around the code; Muse lives in your life and revolves around the whole job, of which writing code is only one part. The two can even hand work to each other: Muse takes on the whole job, delegates the coding part to a coding agent, and handles review and wrap-up itself.
 
 ## In Practice: Asking Muse to Build a Bookkeeping Website
 
